@@ -1,0 +1,74 @@
+{
+  "_doc": "Stylized pixel-art ground. Tiles opt in with \"terrain\": \"<kind>\" in tiles.json. Palettes go dark to light (6 colors). See docs/DATA_REFERENCE.md.",
+  "pixel_size": 2,
+  "light_dir": [-1.0, -0.6],
+  "edge_warp": 0.3,
+  "clump_scale": 0.55,
+  "dither": 0.55,
+  "wind": {"speed": 1.3, "strength": 1.0, "gust_scale": 0.09},
+  "water": {"bank_width": 0.1},
+  "buildings": {"apron_kind": "ballast", "apron": 0.28, "contact_shade": 0.3, "shadow": 0.28, "shadow_dir": [0.6, -1.0], "shadow_length": 1.5},
+  "flower_colors": ["#f5d76e", "#f19bb5", "#ffffff", "#b49cf0"],
+  "kinds": {
+    "meadow": {
+      "type": "grass",
+      "palette": ["#164a3a", "#1d6644", "#2c853d", "#4c9f2e", "#7dba24", "#a8d433"],
+      "blades": 0.16, "blade_height": 6, "flowers": 0.0, "wind": 1.0
+    },
+    "meadow_flowers": {
+      "type": "grass",
+      "palette": ["#164a3a", "#1d6644", "#2c853d", "#4c9f2e", "#7dba24", "#a8d433"],
+      "blades": 0.12, "blade_height": 5, "flowers": 0.035, "wind": 1.0
+    },
+    "dirt_road": {
+      "type": "dirt",
+      "palette": ["#4f4b42", "#716b5b", "#958c76", "#b2a98e", "#cac1a4", "#ddd5b8"],
+      "pebbles": 0.035
+    },
+    "sand": {
+      "type": "dirt",
+      "palette": ["#6e5a3e", "#927a55", "#b39a6c", "#cdb380", "#dfc792", "#eddaa6"],
+      "pebbles": 0.015
+    },
+    "orchard_soil": {
+      "type": "dirt",
+      "palette": ["#3a2a1e", "#53402d", "#6d543b", "#86694a", "#9a7c58", "#ad8f67"],
+      "pebbles": 0.04
+    },
+    "blight": {
+      "type": "grass",
+      "palette": ["#1f1a27", "#2e2639", "#41354f", "#554663", "#6a5a77", "#837592"],
+      "blades": 0.09, "blade_height": 5, "flowers": 0.0, "wind": 0.25
+    },
+    "ash": {
+      "type": "grass",
+      "palette": ["#2e2b31", "#3e3a42", "#504b55", "#635e68", "#78737d", "#8f8a94"],
+      "blades": 0.03, "blade_height": 3, "flowers": 0.0, "wind": 0.1
+    },
+    "ballast": {
+      "type": "dirt",
+      "palette": ["#2f2b28", "#45403a", "#5c564d", "#736c61", "#8a8377", "#a39c8f"],
+      "pebbles": 0.22
+    },
+    "pond": {
+      "type": "water",
+      "palette": ["#173554", "#1f4a70", "#2a628c", "#3b7ea6", "#8cc4d4", "#eefaf8"],
+      "bank": "wet_earth"
+    },
+    "wet_earth": {
+      "type": "dirt",
+      "palette": ["#2e2a22", "#433b2e", "#5a4e3b", "#6f614a", "#83745a", "#97886c"],
+      "pebbles": 0.05
+    },
+    "bog": {
+      "type": "dirt",
+      "palette": ["#141a17", "#1f2a22", "#2b3a2c", "#3b4b37", "#556446", "#7a8a5c"],
+      "pebbles": 0.06
+    },
+    "blight_road": {
+      "type": "dirt",
+      "palette": ["#2c2729", "#403a3c", "#564e50", "#6a6163", "#7d7476", "#908688"],
+      "pebbles": 0.03
+    }
+  }
+}

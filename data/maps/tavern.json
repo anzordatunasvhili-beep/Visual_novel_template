@@ -1,0 +1,14 @@
+{
+  "id": "tavern",
+  "name": "The Tipsy Giant",
+  "indoor": true,
+  "scene_background": "backgrounds/tavern.png",
+  "room": {"w": 12, "h": 9, "floor": "wood_floor", "wall": "wall", "front_wall": "wall_low",
+    "patches": [{"tile": "stage", "rect": [7, 2, 3, 3]}]},
+  "objects": [
+    {"id": "tavern_exit", "type": "door", "x": 6, "y": 8, "target": "town", "tx": 6, "ty": 17, "label": "Exit to Willowmere"},
+    {"id": "tavern_bar", "type": "shop", "x": 2, "y": 3, "shop": "tavern_bar", "label": "Bar"},
+    {"id": "tavern_board", "type": "job", "x": 3, "y": 1, "label": "Tavern Work Board", "jobs": ["tavern_serve", "tavern_perform", "tavern_chat"]},
+    {"id": "tavern_stage", "type": "dance_floor", "x": 8, "y": 3, "label": "Tavern Stage"}
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "pim_intro": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "pim", "at": "right"},
+      {"say": "pim", "text": "Mm? A new face. Off the evening train, are you? Not many get off at Willowmere these days."},
+      {"say": "player", "text": "I need a room. I don't have much money, though."},
+      {"say": "pim", "text": "Twelve coins a night. But the first night's on the house — every traveler gets one. Old custom."},
+      {"choice": [
+        {"text": "\"Thank you. Really.\"", "effects": {"love": {"pim": 3}}},
+        {"text": "\"Any work in town? I need to earn my keep.\"", "goto": "work"}
+      ]},
+      {"goto": "done"},
+      {"label": "work"},
+      {"say": "pim", "text": "Borrik at the Tipsy Giant always needs hands. Hilda at the bakery too, if you can wake before the sun. Station pays best, if you've the arms for it."},
+      {"label": "done"},
+      {"say": "pim", "text": "Your bed's the one by the window. Mirror's by the wall if you want to change. Sleep well, lad."},
+      {"effects": {"meet": "pim", "set_flag": ["room_rented", "inn_free_night"]}}
+    ]
+  },
+  "pim_talk": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "pim", "at": "right"},
+      {"say": "pim", "text": "Mm. Did you know the whole town used to dance on the square every harvest? Before the silence.", "if": {"not_flag": "restored_orchard"}},
+      {"say": "pim", "text": "The apple blossom's back. I never thought I'd smell it again. You did that, didn't you?", "if": {"flag": "restored_orchard"}},
+      {"say": "pim", "text": "Rest when you're tired, lad. The bed's there for a reason."}
+    ]
+  },
+
+  "lirael_intro": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "lirael", "at": "right"},
+      {"say": "lirael", "text": "...You're standing in the middle of my floor."},
+      {"say": "player", "text": "Sorry! I'm new in town. I'm {player}."},
+      {"say": "lirael", "text": "Lirael. I teach here. Or I would, if anyone in this town still had a sense of rhythm."},
+      {"say": "lirael", "text": "Your feet were tapping when you came in. Three-four time. Not terrible. Not good either."},
+      {"choice": [
+        {"text": "\"Teach me, then.\"", "effects": {"obedience": {"lirael": 3}}, "goto": "teach"},
+        {"text": "\"You're very beautiful when you dance.\"", "effects": {"love": {"lirael": -2}}, "goto": "flatter"},
+        {"text": "[Rhythm 2] Tap out a clean waltz count on the floor.", "require": {"stat": {"rhythm": 2}}, "effects": {"love": {"lirael": 4}}, "goto": "impress"}
+      ]},
+      {"label": "teach"},
+      {"say": "lirael", "text": "Hm. Bold. Come back when your technique isn't an insult, and perhaps I'll dance with you."},
+      {"goto": "end"},
+      {"label": "flatter"},
+      {"say": "lirael", "text": "Flattery is what people offer when they have no technique. Don't waste my time."},
+      {"goto": "end"},
+      {"label": "impress"},
+      {"say": "lirael", "text": "...Oh. That was clean. Who taught you?"},
+      {"say": "player", "text": "Nobody. I just hear it."},
+      {"say": "lirael", "text": "Then you have a gift and no discipline. Discipline I can give you."},
+      {"label": "end"},
+      {"say": "lirael", "text": "If you want to dance with me, reach real Technique first. Then show me an A-rank waltz. Anything less is noise."},
+      {"effects": {"meet": "lirael", "start_quest": "lirael_perfection"}}
+    ]
+  },
+  "lirael_low": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "lirael", "at": "right"},
+      {"say": "lirael", "text": "Practise. Then practise. Then come back."},
+      {"choice": [
+        {"text": "\"Why do you keep dancing, when no one here watches?\"", "goto": "why"},
+        {"text": "\"See you on the floor.\""}
+      ]},
+      {"goto": "end"},
+      {"label": "why"},
+      {"say": "lirael", "text": "Because if I stop, the floor forgets. And then there is truly nothing left."},
+      {"effects": {"love": {"lirael": 1}}},
+      {"label": "end"}
+    ]
+  },
+  "lirael_mid": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "lirael", "at": "right"},
+      {"say": "lirael", "text": "You're early. ...That's not a complaint."},
+      {"say": "lirael", "text": "My teacher came from the elven halls in the west. When the Collapse hit, he stopped mid-step and never danced again."},
+      {"say": "lirael", "text": "I've been afraid of that ever since. That one day my feet just... won't."},
+      {"choice": [
+        {"text": "\"Then I'll keep the count for you if they do.\"", "effects": {"love": {"lirael": 4}}},
+        {"text": "\"You're too stubborn to stop.\"", "effects": {"love": {"lirael": 2}, "obedience": {"lirael": 2}}}
+      ]},
+      {"say": "lirael", "text": "...Hm. We'll see."}
+    ]
+  },
+  "lirael_high": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "lirael", "at": "right"},
+      {"say": "lirael", "text": "{player}. I kept the last waltz of the evening free. For no particular reason."},
+      {"say": "lirael", "text": "...If you wanted to choose my costume for it, I suppose I'd allow it. Once."}
+    ]
+  },
+  "lirael_perfect_done": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "lirael", "at": "right"},
+      {"say": "lirael", "text": "An A rank. With me. I didn't think anyone in this town could."},
+      {"say": "lirael", "text": "There is a spin my teacher made. He called it the Moonlit Spin. I've never had a partner good enough to share it with."},
+      {"say": "lirael", "text": "Until now. Don't make me regret it."},
+      {"say": "narrator", "text": "[Moonlit Spin can now be danced with Lirael — if your Technique and Rhythm are high enough.]"}
+    ]
+  },
+
+  "borrik_intro": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "borrik", "at": "right"},
+      {"say": "borrik", "text": "HO! A new face! Welcome to the Tipsy Giant, little friend. First cider's on me!"},
+      {"say": "player", "text": "Thanks! I'm {player}. I just got here."},
+      {"say": "borrik", "text": "Borrik. I run this place. If you need work, there's always tables to wipe — and the stage, if you've got the nerve."},
+      {"say": "player", "text": "Do you dance?"},
+      {"say": "narrator", "text": "For a moment, the giant's grin freezes."},
+      {"say": "borrik", "text": "Ha! Me? I'd flatten half the town. No, no. I pour, they dance. That's the way of it."},
+      {"effects": {"meet": "borrik", "give_item": {"spiced_cider": 1}}}
+    ]
+  },
+  "borrik_talk": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "borrik", "at": "right"},
+      {"say": "borrik", "text": "Busy night! Or slow night. Hard to tell anymore.", "if": {"not_flag": "restored_orchard"}},
+      {"say": "borrik", "text": "Apples are back! Apple cider, lad! REAL apple cider!", "if": {"flag": "restored_orchard"}},
+      {"say": "borrik", "text": "Remember, the stage is yours any evening. Folk pay well for a good show."}
+    ]
+  },
+  "borrik_secret": {
+    "background": "backgrounds/tavern_night.png", "caption": "The Tipsy Giant, after closing",
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "borrik", "at": "right"},
+      {"say": "borrik", "text": "Lad... can I tell you something? Quiet-like?"},
+      {"say": "borrik", "text": "When I was young I danced the harvest lift at the festival. My partner was my sister. I slipped."},
+      {"say": "borrik", "text": "She was fine — a bruised arm — but I never danced again. Thirty years. Giants are too big for small dances, I told myself."},
+      {"choice": [
+        {"text": "\"Then let's dance a big dance. Slowly. Just us.\"", "effects": {"love": {"borrik": 3}, "obedience": {"borrik": 3}}},
+        {"text": "\"Your sister would want you to dance again.\"", "effects": {"love": {"borrik": 5}}}
+      ]},
+      {"say": "borrik", "text": "...Alright. Alright! But in secret. Traditional steps — the ones my mother taught me."},
+      {"say": "borrik", "text": "There's an old harvest mantle in my chest upstairs. If you ever... well. Never mind."},
+      {"say": "narrator", "text": "[Borrik will now dance with you. You can also change his outfit — try the Harvest Mantle.]"},
+      {"effects": {"start_quest": "borrik_secret"}}
+    ]
+  },
+  "borrik_proud": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "borrik", "at": "right"},
+      {"say": "borrik", "text": "I wrote to my sister. Told her I danced again. With a human the size of a cider barrel!"},
+      {"say": "borrik", "text": "She wrote back one word. 'FINALLY.' Ha ha ha!"},
+      {"say": "borrik", "text": "You've earned the old Harvest Lift, lad. Get those arms strong and we'll show this whole town."}
+    ]
+  },
+
+  "morwen_intro": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
+      {"say": "morwen", "text": "Shop's open. Touch nothing that hums, bites, or whispers."},
+      {"say": "player", "text": "I'm {player}. I'm new in town."},
+      {"say": "morwen", "text": "I know. The kettle told me. It's a very nosy kettle."},
+      {"say": "morwen", "text": "Morwen. Witch, herbalist, occasional dentist. Everything here has a price, and I always collect."},
+      {"effects": {"meet": "morwen"}}
+    ]
+  },
+  "morwen_stone": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
+      {"say": "player", "text": "The stone in the dance hall started glowing when I danced."},
+      {"say": "morwen", "text": "...Say that again. Slowly."},
+      {"say": "morwen", "text": "Listen. Long before the railway, people moved magic the way we move music — with rhythm. Dancing was spellcraft."},
+      {"say": "morwen", "text": "The resonance stones linked every town in a great harmony. Then the Silent Collapse broke the beat. The world fell out of time."},
+      {"say": "morwen", "text": "Corruption spreads from wherever the rhythm broke worst. East of town, the old orchard is one such place."},
+      {"say": "morwen", "text": "And you, apparently, make stones sing. Interesting."},
+      {"choice": [
+        {"text": "\"Can you teach me?\"", "goto": "teach"},
+        {"text": "\"Why should I trust you?\"", "effects": {"obedience": {"morwen": 2}}, "goto": "trust"}
+      ]},
+      {"label": "trust"},
+      {"say": "morwen", "text": "You shouldn't. Trust is expensive. But I'm the only witch for forty miles."},
+      {"label": "teach"},
+      {"say": "morwen", "text": "I can. For a price. Two Moonpetals from the flower stall, and a vial of Starlit Dew from the Moon Pond."},
+      {"say": "morwen", "text": "The dew only gathers at night. Eight in the evening to four in the morning. Don't fall in."},
+      {"effects": {"set_flag": "morwen_explained", "love": {"morwen": 3}}}
+    ]
+  },
+  "morwen_waiting": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
+      {"say": "morwen", "text": "Two Moonpetals. One vial of Starlit Dew, gathered at night. No payment, no lesson."}
+    ]
+  },
+  "morwen_lesson": {
+    "background": "backgrounds/magic_shop.png", "caption": "Morwen's Curios — after hours",
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
+      {"say": "morwen", "text": "Moonpetals. Dew. Good. Payment accepted."},
+      {"effects": {"take_item": {"moonpetal": 2, "starlit_dew": 1}}},
+      {"say": "morwen", "text": "Hold this charm. Close your eyes. Hear the hum under the floor? Under everything?"},
+      {"say": "player", "text": "...It sounds like a heartbeat. A slow one."},
+      {"say": "morwen", "text": "That's the world's rhythm, what's left of it. Now — dance with me. Let the hum move through your feet."},
+      {"effects": {"set_flag": "learned_resonance", "stat": {"resonance": 1, "magical_energy": 1}, "equip": {"player": "resonance_charm"}, "mana": 100}},
+      {"dance": {"partner": "morwen", "style": "magical", "max_steps": 4, "intro": "Sway first. Find the hum. Then let it bloom."}},
+      {"say": "morwen", "text": "Ha! You felt that, didn't you? That's rhythm magic.", "if": {"dance_rank": "C"}},
+      {"say": "morwen", "text": "Clumsy. But the hum answered you. That's what matters.", "if": {"not": {"dance_rank": "C"}}},
+      {"say": "morwen", "text": "In the world, press R to send out a Resonance Pulse. It reveals what's hidden, breaks veils, wards you, and hurts things that live off broken rhythm."},
+      {"say": "morwen", "text": "There's a veil on the East Road. Break it. Then go and find out what's wrong with that orchard."},
+      {"say": "narrator", "text": "[Learned: Resonance Pulse (R). The Resonant dance style is now available. Meditate in Morwen's circle to grow your magic.]"},
+      {"effects": {"love": {"morwen": 4}}}
+    ]
+  },
+  "morwen_after_orchard": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
+      {"say": "morwen", "text": "The orchard sings. I heard it from here. My kettle cried."},
+      {"say": "morwen", "text": "One stone back in tune. There are hundreds more out there, child. Towns. Races. Whole traditions of dance waiting to be remembered."},
+      {"say": "morwen", "text": "Consider my fee... partially refunded.", "effects": {}},
+      {"effects": {"money": 30, "love": {"morwen": 5}}}
+    ]
+  },
+  "morwen_talk": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
+      {"say": "morwen", "text": "Back again? Meditate in the circle if you want your magic to grow. Glowing resin is always welcome, by the way."}
+    ]
+  },
+
+  "jax_intro": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "jax", "at": "right"},
+      {"say": "jax", "text": "Yo. You're the train kid, right? Everyone's talking about the new guy."},
+      {"say": "player", "text": "I'm {player}."},
+      {"say": "jax", "text": "Jax. Best dancer in Willowmere. Don't let the elf tell you different."},
+      {"say": "jax", "text": "Heard you tap your feet a lot. Think you've got rhythm? Prove it. Street battle, any time."},
+      {"choice": [
+        {"text": "\"You're on.\"", "effects": {"love": {"jax": 2}}},
+        {"text": "\"I'm not here to fight.\"", "effects": {"obedience": {"jax": -1}}}
+      ]},
+      {"say": "jax", "text": "Heh. Get your Rhythm up, then beat me with an A rank. Then maybe I'll listen to you."},
+      {"effects": {"meet": "jax", "start_quest": "jax_rivalry"}}
+    ]
+  },
+  "jax_talk": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "jax", "at": "right"},
+      {"say": "jax", "text": "Still here, train boy? Battle me or stop staring.", "if": {"not": {"quest_done": "jax_rivalry"}}},
+      {"say": "jax", "text": "Hey, partner. Wanna run some combos?", "if": {"quest_done": "jax_rivalry"}}
+    ]
+  },
+  "jax_respect": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "jax", "at": "right"},
+      {"say": "jax", "text": "...Okay. Fine. You beat me. Fair and square."},
+      {"say": "jax", "text": "Here. The windmill. My big brother taught it to me before he left for the capital. You've earned it."},
+      {"say": "jax", "text": "And... if you ever need someone to watch your back out in the corrupted zones — I'm in."}
+    ]
+  },
+
+  "sera_platform": {
+    "background": "backgrounds/station_evening.png", "caption": "Station Platform — Evening",
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "sera", "at": "right"},
+      {"say": "sera", "text": "Hello again, {player}."},
+      {"choice": [
+        {"text": "\"Who are you, really?\"", "goto": "who"},
+        {"text": "\"Are you waiting for a train?\"", "goto": "train"}
+      ]},
+      {"label": "who"},
+      {"say": "sera", "text": "Someone who's been waiting a long time for a stone to sing. That's all I'll say."},
+      {"effects": {"obedience": {"sera": 1}}},
+      {"goto": "end"},
+      {"label": "train"},
+      {"say": "sera", "text": "For one that runs east. It hasn't, not for years. Maybe someday."},
+      {"effects": {"love": {"sera": 1}}},
+      {"label": "end"},
+      {"say": "narrator", "text": "She turns back to the empty rails. The conversation is clearly over."}
+    ]
+  },
+  "sera_reveal": {
+    "background": "backgrounds/station_evening.png", "caption": "Station Platform — Evening",
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "sera", "at": "right"},
+      {"say": "sera", "text": "You heard it too, didn't you? The rails, humming east."},
+      {"say": "sera", "text": "I'm not from any one place, {player}. I'm what's left of the music that used to travel these lines."},
+      {"say": "sera", "text": "Every stone you wake gives me a little more of myself back. That's all I can tell you. For now."},
+      {"choice": [
+        {"text": "\"Then I'll wake all of them.\"", "effects": {"love": {"sera": 5}}},
+        {"text": "\"Dance with me. Right here.\"", "effects": {"love": {"sera": 2}, "obedience": {"sera": 3}}}
+      ]},
+      {"say": "sera", "text": "When the next line opens, I'll be on that train. Will you?"},
+      {"effects": {"set_flag": "sera_revealed"}},
+      {"say": "narrator", "text": "[End of the prototype chapter. Thank you for playing! You can keep exploring, dancing and building relationships.]"}
+    ]
+  },
+  "sera_after": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "sera", "at": "right"},
+      {"say": "sera", "text": "The orchard smells like spring. I'd forgotten that smell."}
+    ]
+  },
+
+  "hilda_intro": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "hilda", "at": "right"},
+      {"say": "hilda", "text": "You're the train boy. Too thin. Here, eat something."},
+      {"say": "hilda", "text": "And since your hands are free — take this parcel to Celine at the boutique. She forgets to eat when she's sewing."},
+      {"effects": {"meet": "hilda", "give_item": {"bread": 1, "bakery_parcel": 1}, "start_quest": "hilda_delivery"}}
+    ]
+  },
+  "hilda_talk": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "hilda", "at": "right"},
+      {"say": "hilda", "text": "If you want work, be here before noon. Bread doesn't bake itself."}
+    ]
+  },
+  "celine_intro": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "celine", "at": "right"},
+      {"say": "celine", "text": "Oh! Oh no. Oh, darling, no. Those boots. That SHIRT."},
+      {"say": "player", "text": "...Hello? I'm {player}."},
+      {"say": "celine", "text": "Celine, tailor extraordinaire. A dancer is half footwork and half fabric, sweetie. Every style has its look."},
+      {"say": "celine", "text": "Elegant for ballroom, loud for the street, embroidered for the harvest dances. Dress for the dance and the dance loves you back."},
+      {"effects": {"meet": "celine"}}
+    ]
+  },
+  "celine_talk": {
+    "steps": [
+      {"show": "player", "at": "left"}, {"show": "celine", "at": "right"},
+      {"say": "celine", "text": "Remember: save your favourite looks as presets in your wardrobe. Formal, Traditional, Magical... switch in a heartbeat!"}
+    ]
+  }
+}

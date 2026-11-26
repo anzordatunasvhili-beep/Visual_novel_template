@@ -1,0 +1,6 @@
+{
+  "glimmerreach": {"name": "Glimmerreach (east line)", "description": "A crystal city beyond the orchard. The rails hum again.", "if": {"flag": "restored_orchard"},
+    "locked_text": "The eastern line is swallowed by silence. Nothing runs past the orchard.", "scene": "glimmerreach_teaser"},
+  "old_capital": {"name": "Aurel, the Old Capital (north line)", "if": {"flag": "__future_chapter__"},
+    "locked_text": "The northern tracks vanish into grey fog. Some other region must be restored first."}
+}

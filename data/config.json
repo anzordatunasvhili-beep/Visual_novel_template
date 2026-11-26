@@ -1,0 +1,42 @@
+{
+  "game_title": "Willowmere Waltz",
+  "game_subtitle": "A boy, a train ticket, and a world that forgot how to dance.",
+  "title_background": "backgrounds/title.png",
+  "player_name": "Theo",
+  "start_map": "town",
+  "start_tile": [14, 2],
+  "start_money": 25,
+  "start_hour": 17,
+  "start_scene": "prologue_train",
+  "minutes_per_second": 1.0,
+  "player_speed": 4.0,
+  "npc_speed": 2.2,
+  "inn_price": 12,
+  "faint_location": ["inn", 6, 4],
+  "start_stats": {"stamina": 2, "strength": 1, "agility": 2, "rhythm": 1, "technique": 1, "expression": 1,
+    "charisma": 1, "reputation": 0, "empathy": 2, "magical_energy": 1, "control": 0, "resonance": 0},
+  "stat_names": {"stamina": "Stamina", "strength": "Strength", "agility": "Agility", "rhythm": "Rhythm", "technique": "Technique",
+    "expression": "Expression", "charisma": "Charisma", "reputation": "Reputation", "empathy": "Empathy",
+    "magical_energy": "Magical Energy", "control": "Control", "resonance": "Resonance"},
+  "stat_groups": {"Physical": ["stamina", "strength", "agility"], "Dance": ["rhythm", "technique", "expression"],
+    "Social": ["charisma", "reputation", "empathy"], "Magic": ["magical_energy", "control", "resonance"]},
+  "love_tiers": [[0, "Stranger"], [15, "Acquaintance"], [35, "Friend"], [60, "Close"], [85, "Beloved"]],
+  "obedience_tiers": [[0, "Independent"], [20, "Cooperative"], [45, "Follows your lead"], [75, "Devoted partner"]],
+  "gift_love": {"loved": 8, "liked": 4, "neutral": 1, "disliked": -5},
+  "outfit_presets": ["Everyday", "Tavern", "Formal Dance", "Traditional", "Magical", "Adventure"],
+  "item_categories": {"clothing": "Clothing", "dance_gear": "Dance Gear", "gear": "Gear", "food": "Food", "consumable": "Consumables",
+    "gift": "Gifts", "magic": "Magical", "material": "Materials", "quest": "Quest"},
+  "slot_names": {"hair": "Hair", "hat": "Hat / Headwear", "upper": "Upper Body", "lower": "Lower Body", "shoes": "Shoes",
+    "accessory": "Accessory", "outfit": "Dance Outfit", "gear": "Weapon / Gear"},
+  "rarity_colors": {"common": "#e8e0cf", "uncommon": "#7fd48a", "rare": "#6fb6ff", "epic": "#c78bff", "legendary": "#ffcc55"},
+  "dance": {
+    "max_steps": 6,
+    "start_harmony": 20,
+    "audience_image": "backgrounds/audience.png",
+    "crowd_reactions": {
+      "perfect": ["The crowd roars!", "Coins clink into your hat.", "Someone shouts: 'Again!'"],
+      "good": ["Polite applause.", "A few people tap their feet along.", "Nods of approval from the tables."],
+      "miss": ["Someone snickers.", "You stumble. A drink spills somewhere.", "An awkward silence."]
+    }
+  }
+}

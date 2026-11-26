@@ -1,0 +1,14 @@
+{
+  "id": "inn",
+  "name": "Sleepy Lantern Inn",
+  "indoor": true,
+  "scene_background": "backgrounds/inn_interior.png",
+  "room": {"w": 10, "h": 8, "floor": "wood_floor", "wall": "wall", "front_wall": "wall_low",
+    "patches": [{"tile": "carpet", "rect": [4, 3, 3, 3]}]},
+  "objects": [
+    {"id": "inn_exit", "type": "door", "x": 5, "y": 7, "target": "town", "tx": 10, "ty": 8, "label": "Exit to Willowmere"},
+    {"id": "inn_counter", "type": "shop", "x": 2, "y": 2, "shop": "inn_counter", "label": "Pim's Counter"},
+    {"id": "inn_bed", "type": "bed", "x": 7, "y": 2, "label": "Your Bed", "if": {"flag": "room_rented"}},
+    {"id": "inn_mirror", "type": "wardrobe", "x": 8, "y": 4, "label": "Wardrobe Mirror"}
+  ]
+}

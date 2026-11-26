@@ -10,12 +10,24 @@ config_version=5
 
 [application]
 
-config/name="Visual_Novel_Temp"
+config/name="Willowmere Waltz"
+config/description="Isometric dance RPG visual novel (prototype)."
+run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Events="*res://scripts/autoload/events.gd"
+DB="*res://scripts/autoload/db.gd"
+Assets="*res://scripts/autoload/assets.gd"
+Rules="*res://scripts/autoload/rules.gd"
+Game="*res://scripts/autoload/game.gd"
+
 [display]
 
+window/size/viewport_width=1280
+window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

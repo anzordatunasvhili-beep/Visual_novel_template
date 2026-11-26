@@ -1,0 +1,187 @@
+{
+  "id": "orchard",
+  "name": "Ashen Orchard",
+  "scene_background": "backgrounds/ashen_orchard.png",
+  "tint": "#c4b3d6",
+  "fill": "corrupt",
+  "legend": {
+    "x": "corrupt",
+    "d": "dead_tree",
+    "p": "corrupt_path",
+    "b": "bog",
+    "a": "ash"
+  },
+  "rows": [
+    "dddddddddddddddddddddddddddddd",
+    "dxxxxxxxxxxxxxxxxxxxxxxxxxxxxd",
+    "dxxxxxxxxxxxxxxxxxxxxxxxxxxxxd",
+    "dxxxdxxxxbbbxxxxxxxxdxxxxxxxxd",
+    "dxxxxxdxxbbbxxxxxdxxxxxxxxxxxd",
+    "dxxdxxxxxbbbxxxxxxxxxxxdxxxxxd",
+    "dxxxxxxxxbbbxxxxxxxxxxxxxxxxxd",
+    "dxxxxxxxxbbbxxxxxxxxxxxxxdxxxd",
+    "xxxxxxxxxbbbxxxxxxxxxxxxxxxxxd",
+    "dxxxxxxxxbbbxxxxxxxxxxxxxxxxxd",
+    "dxxxxxxdxbbbxxxxxxxxxxxxxxxxxd",
+    "dxxxxxxxxbbbxxxxxxdxxxxxxxdxxd",
+    "dxxxxdxxxbbbxxxxxxxaaaaaaaaaxd",
+    "dxxxxxxxxbbbxxxxxxxaaaaaaaaaxd",
+    "dxxdxxxxxbbbxxxxxxxaaaaaaaaaxd",
+    "dxxxxxxxxbbbxxxxxxxaaaaxaaaaxd",
+    "dxddddxdxbbbxxxxxxxaaaaaaaaaxd",
+    "dxdxxxxdxbbbxxxxxxxaaaaaaaaaxd",
+    "dxdxxxxdxbbbxxxxxdxaaaaaaaaaxd",
+    "dxdxxxxdxxxxxxxxxxxxxxdxxxxxxd",
+    "dxdxxxxdxxxxdxxxxxxxxxxxxxxxxd",
+    "dddddddddddddddddddddddddddddd"
+  ],
+  "restored_if": {
+    "flag": "restored_orchard"
+  },
+  "restore": {
+    "corrupt": "grass",
+    "corrupt_path": "path",
+    "dead_tree": "fruit_tree",
+    "bog": "flowers",
+    "ash": "orchard_soil"
+  },
+  "labels": [
+    {
+      "text": "Withered Heartwood",
+      "x": 24,
+      "y": 15,
+      "lift": 90
+    }
+  ],
+  "triggers": [
+    {
+      "id": "orchard_enter",
+      "scene": "orchard_enter"
+    },
+    {
+      "id": "heartwood_near",
+      "area": [
+        18,
+        10,
+        11,
+        10
+      ],
+      "if": {
+        "not_flag": "restored_orchard"
+      },
+      "scene": "heartwood_found"
+    }
+  ],
+  "enemies": [
+    {
+      "type": "husk",
+      "x": 17,
+      "y": 8,
+      "radius": 3,
+      "count": 2
+    },
+    {
+      "type": "husk",
+      "x": 21,
+      "y": 15,
+      "radius": 2,
+      "count": 2
+    },
+    {
+      "type": "wisp",
+      "x": 6,
+      "y": 13,
+      "radius": 3,
+      "count": 2
+    },
+    {
+      "type": "wisp",
+      "x": 24,
+      "y": 4,
+      "radius": 3,
+      "count": 1
+    }
+  ],
+  "roads": [
+    {"tile":"corrupt_path","points":["to_town",[13,9],[16,13],[22,15]],"wander":0.7,"widen":0.2},
+    {"tile":"corrupt_path","points":[[14,10],[21,6],[26,3]],"wander":0.9,"widen":0.1}
+  ],
+  "objects": [
+    {
+      "id": "to_town",
+      "type": "exit",
+      "x": 0,
+      "y": 8,
+      "target": "town",
+      "tx": 37,
+      "ty": 8,
+      "label": "Back to Willowmere"
+    },
+    {
+      "id": "heartwood",
+      "type": "source",
+      "x": 24,
+      "y": 15,
+      "hp": 60,
+      "guard_radius": 5,
+      "label": "Withered Heartwood",
+      "if": {
+        "not_flag": "restored_orchard"
+      },
+      "on_cleared": {
+        "set_flag": "restored_orchard",
+        "give_item": {
+          "heartwood_seed": 1
+        },
+        "scene": "orchard_restored"
+      }
+    },
+    {
+      "id": "grove_veil",
+      "type": "barrier",
+      "x": 6,
+      "y": 16,
+      "power": 3,
+      "label": "Dense Veil",
+      "text": "A thicker veil. You'll need stronger Resonance."
+    },
+    {
+      "id": "grove_crystal",
+      "type": "pickup",
+      "x": 4,
+      "y": 19,
+      "item": "resonance_crystal",
+      "label": "Resonance Crystal"
+    },
+    {
+      "id": "hidden_bark",
+      "type": "pickup",
+      "x": 20,
+      "y": 4,
+      "item": "pressed_starflower",
+      "hidden": true,
+      "label": "Pressed Starflower"
+    },
+    {
+      "id": "lost_charm",
+      "type": "pickup",
+      "x": 27,
+      "y": 2,
+      "item": "resonance_charm",
+      "hidden": true,
+      "label": "Old Charm"
+    },
+    {
+      "id": "orchard_basket",
+      "type": "pickup",
+      "x": 16,
+      "y": 13,
+      "item": "orchard_apple",
+      "qty": 3,
+      "label": "Fallen Apples",
+      "if": {
+        "flag": "restored_orchard"
+      }
+    }
+  ]
+}

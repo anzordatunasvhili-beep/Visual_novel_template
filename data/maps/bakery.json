@@ -1,0 +1,12 @@
+{
+  "id": "bakery",
+  "name": "Hilda's Bakery",
+  "indoor": true,
+  "scene_background": "backgrounds/bakery.png",
+  "room": {"w": 8, "h": 7, "floor": "stone_floor", "wall": "wall", "front_wall": "wall_low"},
+  "objects": [
+    {"id": "bakery_exit", "type": "door", "x": 4, "y": 6, "target": "town", "tx": 23, "ty": 8, "label": "Exit to Willowmere"},
+    {"id": "bakery_counter", "type": "shop", "x": 2, "y": 2, "shop": "bakery", "label": "Bread Counter"},
+    {"id": "bakery_oven", "type": "job", "x": 5, "y": 1, "label": "Ovens", "jobs": ["bakery_bake", "bakery_deliver"], "color": "#b5562f"}
+  ]
+}

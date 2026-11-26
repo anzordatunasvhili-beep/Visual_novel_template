@@ -1,0 +1,51 @@
+{
+  "_doc": "Input for tools/blender/build_buildings.py. Each bld_* tile type gets a style; every building instance is varied from it with its own seed (module mix, dormers, small colour jitter). Colours: wall_ground / wall_upper (a floor can differ from the one above), trim (cornice, frames), stone (light details), roof, glass, iron (balconies), accent.",
+  "jitter": {"hue": 0.025, "sat": 0.08, "val": 0.07},
+  "styles": {
+    "bld_station": {
+      "storeys": 1, "ground": "shop", "dormers": 0.0, "ledge": true,
+      "upper": {"window_plain": 1},
+      "palette": {"wall_ground": "#7c8592", "wall_upper": "#7c8592", "trim": "#e6dcc8", "stone": "#d9d2c4", "roof": "#3f4b5c", "glass": "#26343a", "iron": "#24262b", "accent": "#b8913f"}
+    },
+    "bld_inn": {
+      "storeys": 3, "ground": "house", "dormers": 0.35, "ledge": true,
+      "upper": {"window_plain": 3, "window_balcony": 2, "window_arch": 1, "balcony_door": 1},
+      "palette": {"wall_ground": "#5f7fa8", "wall_upper": "#7194c0", "trim": "#efe6d2", "stone": "#e2d8c3", "roof": "#2f4058", "glass": "#22323f", "iron": "#1f2328", "accent": "#d7b25a"}
+    },
+    "bld_bakery": {
+      "storeys": 2, "ground": "shop", "dormers": 0.3, "ledge": true,
+      "upper": {"window_plain": 2, "window_arch": 2, "window_balcony": 1},
+      "palette": {"wall_ground": "#c98f45", "wall_upper": "#e0b064", "trim": "#fff1d6", "stone": "#f3e3c3", "roof": "#8c4a32", "glass": "#3a3326", "iron": "#2a2420", "accent": "#a8452f"}
+    },
+    "bld_boutique": {
+      "storeys": 2, "ground": "shop", "dormers": 0.25, "ledge": true,
+      "upper": {"window_balcony": 2, "window_arch": 2, "balcony_door": 1},
+      "palette": {"wall_ground": "#c4799e", "wall_upper": "#dc97b8", "trim": "#fff3f7", "stone": "#f2dfe8", "roof": "#5c3456", "glass": "#2f2633", "iron": "#2a2027", "accent": "#e8c36c"}
+    },
+    "bld_house": {
+      "storeys": 2, "ground": "house", "dormers": 0.4, "ledge": false,
+      "upper": {"window_plain": 3, "window_arch": 1, "window_balcony": 1, "blank": 1},
+      "palette": {"wall_ground": "#8f8578", "wall_upper": "#a59b8d", "trim": "#ece4d4", "stone": "#ddd3c2", "roof": "#4d3b35", "glass": "#262d2f", "iron": "#23221f", "accent": "#7d9a6a"},
+      "palette_variants": [
+        {"wall_ground": "#8a6f5c", "wall_upper": "#a3856e", "roof": "#3b4a3a"},
+        {"wall_ground": "#7d8a74", "wall_upper": "#93a088", "roof": "#5a3a32"},
+        {"wall_ground": "#9b8f7a", "wall_upper": "#b3a68e", "roof": "#2f3b4a"}
+      ]
+    },
+    "bld_tavern": {
+      "storeys": 2, "ground": "shop", "dormers": 0.3, "ledge": true,
+      "upper": {"window_plain": 2, "balcony_door": 1, "window_balcony": 1, "blank": 1},
+      "palette": {"wall_ground": "#7a4f33", "wall_upper": "#946545", "trim": "#e9d3a8", "stone": "#d8c19a", "roof": "#3b2a22", "glass": "#3d2f1f", "iron": "#211b17", "accent": "#c8913a"}
+    },
+    "bld_magic": {
+      "storeys": 3, "ground": "house", "dormers": 0.6, "ledge": true,
+      "upper": {"window_arch": 3, "window_plain": 1, "window_balcony": 1},
+      "palette": {"wall_ground": "#5e4a85", "wall_upper": "#76609f", "trim": "#e6dcf5", "stone": "#d3c7e8", "roof": "#2a2340", "glass": "#2d2547", "iron": "#1c1826", "accent": "#7fd3c4"}
+    },
+    "bld_dance": {
+      "storeys": 2, "ground": "shop", "dormers": 0.5, "ledge": true,
+      "upper": {"window_balcony": 3, "window_arch": 2, "balcony_door": 1},
+      "palette": {"wall_ground": "#9e3440", "wall_upper": "#b8474f", "trim": "#f6e7c6", "stone": "#ecd9b4", "roof": "#3a2330", "glass": "#2e1f26", "iron": "#24181c", "accent": "#e2b84f"}
+    }
+  }
+}

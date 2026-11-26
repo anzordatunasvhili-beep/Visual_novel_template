@@ -1,0 +1,22 @@
+{
+  "id": "dance_hall",
+  "name": "Old Dance Hall",
+  "indoor": true,
+  "scene_background": "backgrounds/dance_hall.png",
+  "room": {"w": 14, "h": 10, "floor": "wood_floor", "wall": "wall", "front_wall": "wall_low",
+    "patches": [{"tile": "hall_floor", "rect": [3, 2, 8, 6]}]},
+  "triggers": [
+    {"id": "dance_hall_first", "if": {"not_flag": "visited_dance_hall"}, "scene": "dance_hall_first"}
+  ],
+  "objects": [
+    {"id": "hall_exit", "type": "door", "x": 7, "y": 9, "target": "town", "tx": 11, "ty": 26, "label": "Exit to Willowmere"},
+    {"id": "hall_floor", "type": "dance_floor", "x": 6, "y": 5, "label": "Dance Floor"},
+    {"id": "hall_board", "type": "job", "x": 2, "y": 1, "label": "Lesson Board", "jobs": ["hall_practice", "hall_assist"]},
+    {"id": "resonance_stone", "type": "inspect", "x": 11, "y": 2, "label": "Resonance Stone",
+      "text": "An old standing stone carved with notes. It is cold and silent.",
+      "scenes": [
+        {"if": {"flag": "restored_orchard"}, "scene": "stone_bright"},
+        {"if": {"flag": "stone_awakened"}, "scene": "stone_humming"}
+      ]}
+  ]
+}

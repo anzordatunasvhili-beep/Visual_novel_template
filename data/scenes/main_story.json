@@ -1,0 +1,131 @@
+{
+  "prologue_train": {
+    "background": "backgrounds/train_interior.png", "caption": "Night Train to Willowmere",
+    "steps": [
+      {"say": "narrator", "text": "The train rattles through a grey countryside. Fields without birds. Towns without music."},
+      {"say": "narrator", "text": "Ever since the Silent Collapse, the world has been... quieter. Songs fall flat. Dances stumble. Nobody can say why."},
+      {"show": "player", "at": "left"},
+      {"say": "player", "text": "(Willowmere. Last stop. A new town, a new start. Nobody there knows me.)"},
+      {"say": "narrator", "text": "Your foot is tapping again. One-two-three, one-two-three. It always does that."},
+      {"show": "sera", "at": "right"},
+      {"say": "sera", "text": "You keep time very well. Most people forgot how."},
+      {"say": "player", "text": "Oh — sorry. Was I bothering you?"},
+      {"say": "sera", "text": "No. It's the first real rhythm I've heard in a long while."},
+      {"choice": [
+        {"text": "\"I'm {player}. Are you getting off at Willowmere too?\"", "effects": {"love": {"sera": 2}}, "goto": "friendly"},
+        {"text": "\"...You talk like you've been travelling forever.\"", "effects": {"obedience": {"sera": 1}}, "goto": "guarded"}
+      ]},
+      {"label": "friendly"},
+      {"say": "sera", "text": "Sera. And no — I never really get off anywhere. But I'll be passing through."},
+      {"goto": "end"},
+      {"label": "guarded"},
+      {"say": "sera", "text": "Something like that. Call me Sera."},
+      {"label": "end"},
+      {"say": "sera", "text": "Willowmere has an old dance hall. Go and see it, {player}. The floor there remembers things."},
+      {"say": "player", "text": "How do you know my name?"},
+      {"say": "narrator", "text": "The train lurches. Brakes scream. When you look back, her seat is empty."},
+      {"hide": "sera"},
+      {"say": "narrator", "text": "WILLOWMERE, calls the conductor. You step out onto the platform with 25 coins and a suitcase."},
+      {"effects": {"set_flag": "met_sera_train", "meet": "sera", "start_quest": "main_arrival"}}
+    ]
+  },
+
+  "dance_hall_first": {
+    "background": "backgrounds/dance_hall.png", "caption": "The Old Dance Hall",
+    "steps": [
+      {"show": "player", "at": "left"},
+      {"say": "narrator", "text": "Dust hangs in slanting light. The floor is scuffed honey-coloured wood, worn smooth by a century of feet."},
+      {"say": "narrator", "text": "In the corner stands a tall stone carved with musical notes. It doesn't look like it belongs indoors."},
+      {"say": "player", "text": "(Sera said the floor remembers things. What did she mean?)"},
+      {"say": "narrator", "text": "Somewhere in the hall, someone is counting under their breath. One-two-three. One-two-three."},
+      {"effects": {"set_flag": "visited_dance_hall"}}
+    ]
+  },
+
+  "stone_awakens": {
+    "background": "backgrounds/dance_hall.png", "caption": "The Resonance Stone",
+    "steps": [
+      {"show": "player", "at": "left"},
+      {"say": "narrator", "text": "As your last step lands, a low note rolls through the hall — not from any instrument."},
+      {"say": "narrator", "text": "The carved stone in the corner is glowing. Faintly, like an ember someone just breathed on."},
+      {"show": "lirael", "at": "right", "if": {"flag": "met_lirael"}},
+      {"say": "lirael", "text": "That stone hasn't made a sound in twenty years. What... did you do?", "if": {"flag": "met_lirael"}},
+      {"say": "player", "text": "I just... danced?"},
+      {"say": "lirael", "text": "The witch. Morwen. She knows about the old stones. Go — before it goes quiet again.", "if": {"flag": "met_lirael"}},
+      {"say": "narrator", "text": "Townsfolk say the witch Morwen knows about such things. Her shop is east of the market.", "if": {"not_flag": "met_lirael"}},
+      {"effects": {"set_flag": "stone_awakened", "love": {"lirael": 3}}}
+    ]
+  },
+
+  "stone_humming": {
+    "background": "backgrounds/dance_hall.png", "caption": "The Resonance Stone",
+    "steps": [
+      {"show": "player", "at": "left"},
+      {"say": "narrator", "text": "The stone hums softly. When you tap your foot, the hum shifts to match."}
+    ]
+  },
+
+  "stone_bright": {
+    "background": "backgrounds/dance_hall.png", "caption": "The Resonance Stone",
+    "steps": [
+      {"show": "player", "at": "left"},
+      {"say": "narrator", "text": "The stone shines warm gold now. A thin line of light runs from it, out through the wall — east, toward the orchard. And beyond."},
+      {"say": "player", "text": "(It's like a railway line, but made of music.)"}
+    ]
+  },
+
+  "veil_broken": {
+    "background": "backgrounds/east_road.png", "caption": "The East Road",
+    "steps": [
+      {"show": "player", "at": "left"},
+      {"say": "narrator", "text": "Your pulse strikes the veil and it rings like a struck glass, then shatters into falling notes."},
+      {"say": "narrator", "text": "Beyond it, the road runs into a grey orchard. Trees without leaves. Wind without sound."},
+      {"say": "player", "text": "(That's where the silence is coming from. I can feel it.)"},
+      {"effects": {"set_flag": "east_road_open"}}
+    ]
+  },
+
+  "orchard_enter": {
+    "background": "backgrounds/ashen_orchard.png", "caption": "The Ashen Orchard",
+    "steps": [
+      {"show": "player", "at": "left"},
+      {"say": "narrator", "text": "Ash crunches underfoot. Hunched shapes shuffle between the dead trees — things that were once people's music, maybe, gone wrong."},
+      {"say": "narrator", "text": "A sour bog cuts across the path. Walking through it drains your strength — unless a Resonance Pulse wards you."},
+      {"say": "player", "text": "(Keep to the beat. Pulse when they get close. R.)"}
+    ]
+  },
+
+  "heartwood_found": {
+    "background": "backgrounds/heartwood.png", "caption": "The Withered Heartwood",
+    "steps": [
+      {"show": "player", "at": "left"},
+      {"say": "narrator", "text": "At the orchard's heart stands a black, twisted trunk, pulsing slowly — out of time with everything."},
+      {"say": "narrator", "text": "It's like a heartbeat with a stutter. Every creature here moves to that broken rhythm."},
+      {"say": "player", "text": "(Clear its guardians, then pulse it until it remembers the right beat.)"}
+    ]
+  },
+
+  "orchard_restored": {
+    "background": "backgrounds/orchard_restored.png", "caption": "The Orchard Restored",
+    "steps": [
+      {"show": "player", "at": "left"},
+      {"say": "narrator", "text": "The Heartwood cracks — and from the crack comes a single, perfect note."},
+      {"say": "narrator", "text": "Colour runs back into the grass like spilled paint. Branches burst into blossom. Birds you haven't heard in years begin to sing."},
+      {"say": "narrator", "text": "Far away, back in town, the dance hall stone blazes gold. And along the eastern rails, something begins to hum."},
+      {"show": "sera", "at": "right"},
+      {"say": "sera", "text": "Well done, {player}. One stone at a time."},
+      {"hide": "sera"},
+      {"say": "narrator", "text": "When you turn, there's only blossom drifting where she stood."},
+      {"say": "narrator", "text": "[Region restored: Ashen Orchard. New dance tradition unlocked. The eastern railway is open. Something new waits at the market.]"}
+    ]
+  },
+
+  "glimmerreach_teaser": {
+    "background": "backgrounds/glimmerreach.png", "caption": "Glimmerreach (coming soon)",
+    "steps": [
+      {"say": "narrator", "text": "The train hums east through the blossoming orchard, past fields slowly remembering their colour..."},
+      {"say": "narrator", "text": "On the horizon, towers of crystal glitter — Glimmerreach, a city of glass-dancers, still deep in silence."},
+      {"say": "narrator", "text": "[This region is not built yet. The train returns you to Willowmere.]"}
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "magic_shop",
+  "name": "Morwen's Curios",
+  "indoor": true,
+  "scene_background": "backgrounds/magic_shop.png",
+  "room": {"w": 8, "h": 7, "floor": "stone_floor", "wall": "wall_dark", "front_wall": "wall_low",
+    "patches": [{"tile": "rune_floor", "rect": [4, 1, 2, 2]}]},
+  "objects": [
+    {"id": "magic_exit", "type": "door", "x": 4, "y": 6, "target": "town", "tx": 35, "ty": 17, "label": "Exit to Willowmere"},
+    {"id": "magic_counter", "type": "shop", "x": 2, "y": 2, "shop": "magic_shop", "label": "Curio Shelves", "color": "#7c5aa6"},
+    {"id": "magic_circle", "type": "job", "x": 5, "y": 2, "label": "Meditation Circle", "jobs": ["magic_meditate"], "color": "#a07cf0", "glyph": "✦", "solid": false}
+  ]
+}

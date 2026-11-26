@@ -1,0 +1,4 @@
+{
+  "husk": {"name": "Hollow Husk", "hp": 30, "speed": 1.4, "damage": 7, "aggro": 4.5, "radius": 13, "color": "#6b5b7b", "xp": 4, "drops": {"ashen_bark": 0.6}},
+  "wisp": {"name": "Discord Wisp", "hp": 16, "speed": 2.3, "damage": 4, "aggro": 5.5, "radius": 9, "color": "#a07cd6", "xp": 3, "drops": {"glowing_resin": 0.45}}
+}

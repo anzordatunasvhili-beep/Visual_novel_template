@@ -1,0 +1,83 @@
+{
+  "main_arrival": {
+    "title": "A New Beginning", "main": true,
+    "description": "You've arrived in Willowmere with a few coins and a suitcase. Time to find your feet.",
+    "stages": [
+      {"text": "Find a place to stay. The Sleepy Lantern Inn is just south of the platform — talk to Old Pim.", "goal": {"flag": "room_rented"}},
+      {"text": "Earn some coins — look for work at the tavern, bakery, or station.", "goal": {"flag": "did_job"}},
+      {"text": "Visit the Old Dance Hall at the south end of town.", "goal": {"flag": "visited_dance_hall"}}
+    ],
+    "rewards": {"money": 10, "start_quest": "main_stone"}
+  },
+  "main_stone": {
+    "title": "The Humming Stone", "main": true,
+    "description": "The Resonance Stone in the dance hall is said to have sung when the town still danced.",
+    "stages": [
+      {"text": "Dance at the Old Dance Hall and earn at least a B rank (solo or with a partner).", "goal": {"flag": "danced_at_dance_hall_B"}, "on_complete": {"scene": "stone_awakens"}},
+      {"text": "Ask Morwen the witch about the stone. Her shop is east of the market.", "goal": {"flag": "morwen_explained"}}
+    ],
+    "rewards": {"start_quest": "main_price"}
+  },
+  "main_price": {
+    "title": "The Witch's Price", "main": true,
+    "description": "Morwen will teach you rhythm magic — for a price.",
+    "stages": [
+      {"text": "Gather 2 Moonpetals (Flower Stall, market) and Starlit Dew (Moon Pond, only at night 20:00–04:00).", "goal": {"item": {"moonpetal": 2, "starlit_dew": 1}}},
+      {"text": "Bring the ingredients to Morwen.", "goal": {"flag": "learned_resonance"}}
+    ],
+    "rewards": {"start_quest": "main_veil"}
+  },
+  "main_veil": {
+    "title": "Through the Silent Veil", "main": true,
+    "description": "A veil of silence blocks the East Road. Beyond it lies the Ashen Orchard, where the corruption began.",
+    "stages": [
+      {"text": "Dispel the Shimmering Veil at the end of the East Road with a Resonance Pulse (press R next to it).", "goal": {"flag": "broken_east_veil"}},
+      {"text": "Find the source of the corruption in the Ashen Orchard. A pulse also wards you against the bog.", "goal": {"flag": "trigger_heartwood_near"}},
+      {"text": "Defeat the creatures guarding the Withered Heartwood, then cleanse it with Resonance Pulses.", "goal": {"flag": "restored_orchard"}}
+    ],
+    "rewards": {"money": 60, "stat": {"reputation": 2}, "start_quest": "main_rails"}
+  },
+  "main_rails": {
+    "title": "When the Rails Sing", "main": true,
+    "description": "With the orchard restored, the eastern railway hums again. And the woman from the train is waiting.",
+    "stages": [
+      {"text": "Find the traveler from the train on the station platform (evenings 17:00–22:00).", "goal": {"flag": "sera_revealed"}},
+      {"text": "To be continued — the line to Glimmerreach awaits in a future chapter.", "manual": true}
+    ]
+  },
+  "lirael_perfection": {
+    "title": "Nothing Less Than Perfect",
+    "description": "Lirael will only take you seriously once your technique matches her standards.",
+    "stages": [
+      {"text": "Raise your Technique to 3 (practise at the dance hall, assist lessons, dance often).", "goal": {"stat": {"technique": 3}}},
+      {"text": "Dance Ballroom with Lirael and earn an A rank.", "goal": {"flag": "danced_with_lirael_ballroom_A"}}
+    ],
+    "rewards": {"love": {"lirael": 10}, "obedience": {"lirael": 10}}
+  },
+  "borrik_secret": {
+    "title": "The Giant Who Wouldn't Dance",
+    "description": "Borrik is terrified of dancing — afraid he'll hurt someone. Help him find his feet in secret.",
+    "stages": [
+      {"text": "Dance Traditional with Borrik (any rank).", "goal": {"flag": "danced_with_borrik_traditional_D"}},
+      {"text": "Dance Traditional with Borrik again and earn a B rank. Dressing him in something festive might help.", "goal": {"flag": "danced_with_borrik_traditional_B"}}
+    ],
+    "rewards": {"love": {"borrik": 10}, "obedience": {"borrik": 15}}
+  },
+  "jax_rivalry": {
+    "title": "Rhythm Rivals",
+    "description": "Jax has challenged you. Street dancers only respect one thing: winning.",
+    "stages": [
+      {"text": "Raise your Rhythm to 3.", "goal": {"stat": {"rhythm": 3}}},
+      {"text": "Beat Jax in a Street dance battle with an A rank.", "goal": {"flag": "danced_with_jax_street_A"}}
+    ],
+    "rewards": {"obedience": {"jax": 20}, "love": {"jax": 5}}
+  },
+  "hilda_delivery": {
+    "title": "Warm Rolls for Celine",
+    "description": "Hilda needs a parcel of rolls delivered to Celine at the boutique.",
+    "stages": [
+      {"text": "Give the Bread Parcel to Celine (talk to her and choose 'Give a gift').", "goal": {"flag": "delivered_parcel"}}
+    ],
+    "rewards": {"stat_xp": {"reputation": 5}}
+  }
+}

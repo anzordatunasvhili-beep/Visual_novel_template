@@ -1,0 +1,307 @@
+{
+  "player": {
+    "name": "Theo", "race": "Human", "model": "human_m_young", "color": "#e0b070", "skin": "#efd2b4", "hair_color": "#6b4426",
+    "personality": "A quiet boy with a battered suitcase and a habit of tapping his foot to music nobody else hears.",
+    "portrait": "characters/theo/portrait.png", "iso_sprite": "characters/theo/iso.png",
+    "inventory": {"bread": 2, "linen_shirt": 1},
+    "equipped": {"upper": "worn_shirt", "lower": "patched_trousers", "shoes": "old_boots", "hat": "travel_cap"},
+    "presets": {"Everyday": {"upper": "worn_shirt", "lower": "patched_trousers", "shoes": "old_boots", "hat": "travel_cap"}}
+  },
+
+  "lirael": {
+    "name": "Lirael", "race": "Elf", "title": "Prima of the Dance Hall", "model": "elf_f", "color": "#7fd1c7", "skin": "#f1dcc6", "hair_color": "#e8e3c7",
+    "personality": "Proud, precise and quietly lonely. She demands technical perfection from everyone — herself most of all.",
+    "difficulty": "Hard",
+    "portrait": "characters/lirael/portrait.png", "iso_sprite": "characters/lirael/iso.png",
+    "stats": {"technique": 9, "rhythm": 8, "expression": 6},
+    "relationship": {"start_love": 0, "start_obedience": 5, "love_gain": 0.6, "love_loss": 1.5, "obedience_gain": 0.5, "obedience_loss": 1.0},
+    "inventory": {"dancer_ribbon": 1},
+    "equipped": {"upper": "lirael_leotard", "lower": "lirael_skirt", "shoes": "ballet_slippers", "hat": "silver_circlet"},
+    "routine": [
+      {"from": 8, "map": "dance_hall", "x": 8, "y": 4, "wander": 2},
+      {"from": 18, "map": "town", "x": 30, "y": 13, "wander": 1},
+      {"from": 21, "map": ""}
+    ],
+    "dance": {
+      "favorite_style": "ballroom", "favorite_clothing_style": "elegant",
+      "favorite_moves": ["romantic_waltz", "moonlit_spin", "graceful_dip"], "disliked_moves": ["groove_bounce", "stomp_circle"],
+      "temperament": {"perfect": 1.4, "good": 0.2, "miss": -1.0}, "tempo": 1,
+      "invite_if": {"flag": "met_lirael"}, "invite_refuse": "I don't dance with strangers.",
+      "intro_lines": ["Shoulders back. Chin up. Don't embarrass me.", "Count with me. And do not rush.", "Show me what you've practised."],
+      "talk_lines": ["Your frame collapses when you think. Stop thinking.", "...You're improving. Don't let it go to your head.", "My teacher used to say the floor remembers every dancer. I hope it forgets my first year."],
+      "refuse_lines": ["No. You haven't earned that yet.", "Absolutely not. Not with your footwork."],
+      "reactions": {
+        "perfect": ["...Acceptable. More than acceptable.", "There. That is how it should feel.", "Hm. Again, exactly like that."],
+        "good": ["Sloppy. But passable.", "Your timing drifted. I noticed.", "Fine. Fine is not good."],
+        "miss": ["Unacceptable.", "You stepped on my count. And my foot.", "Do you even hear the music?"]
+      }
+    },
+    "gifts": {"loved": ["moonpetal", "silk_ribbon", "pressed_starflower"], "liked": ["wildflower_bouquet", "dancer_ribbon", "silver_circlet", "elven_silk_gown"], "disliked": ["bread", "rhythm_stones", "ashen_bark", "spiced_cider"]},
+    "gift_lines": {
+      "loved": ["...Where did you find this? ...Thank you. Truly.", "Oh. Oh, this is lovely. Don't look at me like that."],
+      "liked": ["It's tasteful. I'll accept it.", "Thank you. You have some taste after all."],
+      "neutral": ["Hm. Thank you, I suppose.", "...Noted."],
+      "disliked": ["What am I supposed to do with this?", "Please don't give me things like this."]
+    },
+    "dress_up_if": {"love": {"lirael": 40}}, "dress_up_refuse": "You want to choose my costume? Earn my trust first.",
+    "talk": [
+      {"scene": "lirael_intro", "if": {"not_flag": "met_lirael"}, "priority": 100},
+      {"scene": "lirael_perfect_done", "if": {"quest_done": "lirael_perfection"}, "once": true, "priority": 60},
+      {"scene": "lirael_high", "if": {"love": {"lirael": 60}}, "priority": 30},
+      {"scene": "lirael_mid", "if": {"love": {"lirael": 30}}, "priority": 20},
+      {"scene": "lirael_low", "if": {"flag": "met_lirael"}, "priority": 10}
+    ],
+    "idle_lines": ["Don't block the floor."]
+  },
+
+  "borrik": {
+    "name": "Borrik", "race": "Giant", "title": "Keeper of the Tipsy Giant", "model": "giant_m", "color": "#c9956a", "skin": "#c9956a", "hair_color": "#6e4b33",
+    "personality": "Huge, warm and loud — until anyone mentions dancing. He hides an old fear of stepping on the people he loves.",
+    "difficulty": "Easy",
+    "portrait": "characters/borrik/portrait.png", "iso_sprite": "characters/borrik/iso.png",
+    "stats": {"strength": 10, "rhythm": 3, "expression": 5},
+    "relationship": {"start_love": 5, "start_obedience": 10, "love_gain": 1.3, "love_loss": 0.8, "obedience_gain": 1.1, "obedience_loss": 1.0},
+    "inventory": {"harvest_cloak_giant": 1},
+    "equipped": {"upper": "giant_apron", "lower": "giant_trousers", "shoes": "giant_sandals"},
+    "shop": "tavern_bar",
+    "routine": [
+      {"from": 2, "map": ""},
+      {"from": 8, "map": "town", "x": 25, "y": 13, "wander": 2},
+      {"from": 11, "map": "tavern", "x": 4, "y": 4, "wander": 1}
+    ],
+    "dance": {
+      "favorite_style": "traditional", "favorite_clothing_style": "traditional",
+      "favorite_moves": ["stomp_circle", "harvest_lift", "hearth_clap"], "disliked_moves": ["graceful_dip"],
+      "temperament": {"perfect": 1.2, "good": 0.9, "miss": 0.1}, "tempo": -1,
+      "invite_if": {"any": [{"quest_active": "borrik_secret"}, {"quest_done": "borrik_secret"}]},
+      "invite_refuse": "Ha! Me? Dance? I'd flatten you like a pancake, lad. Have a cider instead.",
+      "intro_lines": ["Alright... alright. Slowly. If I squash you, it's your own fault.", "Doors are locked? Good. Let's go."],
+      "talk_lines": ["My mother danced the harvest lift. Lifted my father clean over her head.", "You're not scared I'll step on you?", "Ha! Keep that up and I'll forget I'm a giant."],
+      "refuse_lines": ["Whoa, whoa. I'm not ready for that one, lad.", "Not that. Not yet."],
+      "reactions": {
+        "perfect": ["HA! Did you see that?! I didn't break anything!", "That felt... good. Really good.", "My feet remember this!"],
+        "good": ["Not bad, not bad!", "Steady as a barrel."],
+        "miss": ["Oops — sorry, sorry! You alright down there?", "My feet are too big for this..."]
+      }
+    },
+    "gifts": {"loved": ["honey_cake", "spiced_cider", "orchard_apple"], "liked": ["bread", "harvest_cloak_giant", "giant_waistcoat", "sash_belt"], "disliked": ["moonpetal", "silk_ribbon"]},
+    "gift_lines": {
+      "loved": ["For me?! Ha ha! You're alright, lad!", "Oh, you know the way to a giant's heart."],
+      "liked": ["Well now, that's kind of you.", "Ha! Thank you, little friend."],
+      "neutral": ["Huh. Thanks!", "I'll put it behind the bar."],
+      "disliked": ["Er... it's very... small. Thank you?"]
+    },
+    "dress_up_if": {"any": [{"obedience": {"borrik": 25}}, {"flag": "seen_borrik_secret"}]}, "dress_up_refuse": "Ha! Nothing in this town fits me, lad. Don't bother.",
+    "talk": [
+      {"scene": "borrik_intro", "if": {"not_flag": "met_borrik"}, "priority": 100},
+      {"scene": "borrik_secret", "if": {"love": {"borrik": 15}, "not_flag": "seen_borrik_secret"}, "priority": 50},
+      {"scene": "borrik_proud", "if": {"quest_done": "borrik_secret"}, "once": true, "priority": 60},
+      {"scene": "borrik_talk", "if": {"flag": "met_borrik"}, "priority": 10}
+    ],
+    "idle_lines": ["What'll it be?"]
+  },
+
+  "morwen": {
+    "name": "Morwen", "race": "Human (Witch)", "title": "Proprietor of Morwen's Curios", "model": "human_f", "color": "#8e6bb8", "skin": "#e6d0c0", "hair_color": "#2b2236",
+    "personality": "Sharp-tongued, curious and transactional. Nothing is free — but she always pays her debts in kind.",
+    "difficulty": "Medium",
+    "portrait": "characters/morwen/portrait.png", "iso_sprite": "characters/morwen/iso.png",
+    "stats": {"magical_energy": 9, "control": 8, "resonance": 6},
+    "relationship": {"start_love": 0, "start_obedience": 0, "love_gain": 0.8, "love_loss": 1.0, "obedience_gain": 0.7, "obedience_loss": 1.2},
+    "inventory": {"starweave_cloak": 1},
+    "equipped": {"hat": "witch_hat", "outfit": "witch_dress"},
+    "shop": "magic_shop",
+    "routine": [
+      {"from": 9, "map": "magic_shop", "x": 3, "y": 3, "wander": 1},
+      {"from": 19, "map": "town", "x": 27, "y": 19, "wander": 1},
+      {"from": 23, "map": ""}
+    ],
+    "dance": {
+      "favorite_style": "magical", "favorite_clothing_style": "magical",
+      "favorite_moves": ["spark_step", "harmonic_bloom", "veil_turn"], "disliked_moves": ["box_step"],
+      "temperament": {"perfect": 1.1, "good": 0.6, "miss": -0.4}, "tempo": 0,
+      "invite_if": {"any": [{"flag": "learned_resonance"}, {"love": {"morwen": 25}}]},
+      "invite_refuse": "Dancing is a transaction like any other, child. What are you offering?",
+      "intro_lines": ["Feel for the hum. Not the music — the hum under it.", "Let's see if the stone was right about you."],
+      "talk_lines": ["Magic is just rhythm that forgot it was music.", "Before the Collapse, every village had a resonance stone. Most are rubble now.", "Don't look at your feet. Look at the air."],
+      "refuse_lines": ["You'd tear the veil in half. Practise first.", "No. You'd burn us both."],
+      "reactions": {
+        "perfect": ["Ooh. The air sang that time.", "Good. Very good. I may charge you less.", "There it is!"],
+        "good": ["Adequate resonance.", "The hum was there. Faintly."],
+        "miss": ["You popped it like a soap bubble.", "Careful! You'll singe my hat."]
+      }
+    },
+    "gifts": {"loved": ["glowing_resin", "pressed_starflower", "moonpetal"], "liked": ["ashen_bark", "herbal_tea", "resonance_crystal"], "disliked": ["honey_cake", "wildflower_bouquet"]},
+    "gift_lines": {
+      "loved": ["Now THIS is a proper payment.", "Oh, you clever thing. I owe you one."],
+      "liked": ["Useful. I'll take it.", "Hm. This will go in a charm."],
+      "neutral": ["Is this a bribe? It's a poor one.", "...Thank you."],
+      "disliked": ["Sweets? Do I look like a giant to you?"]
+    },
+    "dress_up_if": {"love": {"morwen": 30}, "obedience": {"morwen": 20}}, "dress_up_refuse": "Touch my robes and you'll be a toad by supper.",
+    "talk": [
+      {"scene": "morwen_intro", "if": {"not_flag": "met_morwen"}, "priority": 100},
+      {"scene": "morwen_stone", "if": {"flag": "stone_awakened", "not_flag": "morwen_explained"}, "priority": 90},
+      {"scene": "morwen_lesson", "if": {"quest_active": "main_price", "item": {"moonpetal": 2, "starlit_dew": 1}, "not_flag": "learned_resonance"}, "priority": 85},
+      {"scene": "morwen_waiting", "if": {"quest_active": "main_price", "not_flag": "learned_resonance"}, "priority": 80},
+      {"scene": "morwen_after_orchard", "if": {"flag": "restored_orchard"}, "once": true, "priority": 70},
+      {"scene": "morwen_talk", "if": {"flag": "met_morwen"}, "priority": 10}
+    ],
+    "idle_lines": ["Buy something or stop breathing on my shelves."]
+  },
+
+  "jax": {
+    "name": "Jax", "race": "Human", "title": "Street Dancer", "model": "human_m", "color": "#e3863b", "skin": "#c68e64", "hair_color": "#1e1a18",
+    "personality": "Cocky, competitive and fiercely loyal to the few who earn it. Sees the new kid as a rival before a friend.",
+    "difficulty": "Medium (Obedience is hard)",
+    "portrait": "characters/jax/portrait.png", "iso_sprite": "characters/jax/iso.png",
+    "stats": {"agility": 8, "rhythm": 7, "expression": 7},
+    "relationship": {"start_love": 5, "start_obedience": 0, "love_gain": 1.0, "love_loss": 1.0, "obedience_gain": 0.5, "obedience_loss": 1.5},
+    "inventory": {"rhythm_stones": 1},
+    "equipped": {"hat": "street_cap", "upper": "hooded_jacket", "lower": "baggy_pants", "shoes": "canvas_sneakers"},
+    "routine": [
+      {"from": 0, "map": ""},
+      {"from": 9, "map": "town", "x": 13, "y": 13, "wander": 2},
+      {"from": 14, "map": "town", "x": 28, "y": 14, "wander": 2},
+      {"from": 19, "map": "tavern", "x": 9, "y": 5, "wander": 1},
+      {"from": 23, "map": ""}
+    ],
+    "dance": {
+      "favorite_style": "street", "favorite_clothing_style": "street",
+      "favorite_moves": ["call_and_response", "windmill_spin", "freeze_pose"], "disliked_moves": ["box_step", "closing_bow"],
+      "temperament": {"perfect": 1.0, "good": 0.4, "miss": -0.6}, "tempo": 2,
+      "invite_if": {"flag": "met_jax"}, "invite_refuse": "Who are you?",
+      "intro_lines": ["Battle rules: you go, I go. Try to keep up, train boy.", "Alright, let's see what the city kid's got."],
+      "talk_lines": ["You're stiff. Like, plank stiff.", "...Okay, that last one was clean. Don't tell anyone I said that.", "Lirael thinks street dance is 'noise'. She's wrong."],
+      "refuse_lines": ["Ha! You lead ME? In your dreams.", "Nah. You don't call the moves here."],
+      "reactions": {
+        "perfect": ["...Okay. Okay! That was sick.", "Huh. Not bad, train boy.", "Respect. A little."],
+        "good": ["Meh. My grandma hits harder.", "Close. Do it again."],
+        "miss": ["HA! Was that a dance or a sneeze?", "Pfft. Sit down."]
+      }
+    },
+    "gifts": {"loved": ["rhythm_stones", "street_cap", "canvas_sneakers"], "liked": ["spiced_cider", "hooded_jacket", "orchard_apple"], "disliked": ["silk_ribbon", "moonpetal", "dancer_ribbon"]},
+    "gift_lines": {
+      "loved": ["Wait, for real? ...You're alright, train boy.", "No way. These are perfect."],
+      "liked": ["Cool, cool. Thanks.", "Heh. Nice."],
+      "neutral": ["Uh. Thanks, I guess.", "What is this?"],
+      "disliked": ["Do I look like Lirael to you?"]
+    },
+    "dress_up_if": {"obedience": {"jax": 40}}, "dress_up_refuse": "Nobody styles me but me.",
+    "talk": [
+      {"scene": "jax_intro", "if": {"not_flag": "met_jax"}, "priority": 100},
+      {"scene": "jax_respect", "if": {"quest_done": "jax_rivalry"}, "once": true, "priority": 60},
+      {"scene": "jax_talk", "if": {"flag": "met_jax"}, "priority": 10}
+    ],
+    "idle_lines": ["Move it."]
+  },
+
+  "sera": {
+    "name": "Sera", "race": "Unknown", "title": "The Traveler", "model": "human_f", "color": "#9aa6b8", "skin": "#e2d6cc", "hair_color": "#c7c9d1",
+    "personality": "Calm, distant and kind in a way that feels like a goodbye. She refuses to speak about her past — or how she knew your name.",
+    "difficulty": "Very Hard",
+    "portrait": "characters/sera/portrait.png", "iso_sprite": "characters/sera/iso.png",
+    "stats": {"resonance": 10, "expression": 9},
+    "relationship": {"start_love": 0, "start_obedience": 0, "love_gain": 0.4, "love_loss": 2.0, "obedience_gain": 0.3, "obedience_loss": 2.0},
+    "inventory": {},
+    "equipped": {"upper": "traveler_cloak", "lower": "formal_trousers", "shoes": "old_boots"},
+    "appears_if": {"flag": "met_sera_train"},
+    "routine": [
+      {"from": 0, "map": ""},
+      {"from": 17, "map": "town", "x": 15, "y": 2, "wander": 1, "if": {"any": [{"day_mod": [2, 0]}, {"flag": "restored_orchard"}]}},
+      {"from": 22, "map": ""}
+    ],
+    "dance": {
+      "favorite_style": "magical", "favorite_clothing_style": "adventure",
+      "favorite_moves": ["veil_turn", "harmonic_bloom", "promenade"], "disliked_moves": [],
+      "temperament": {"perfect": 1.0, "good": 0.5, "miss": 0.0}, "tempo": 0,
+      "invite_if": {"flag": "sera_revealed"}, "invite_refuse": "Not yet, Theo. When the rails sing again.",
+      "intro_lines": ["It's been a long time since I danced with anyone."],
+      "talk_lines": ["Don't ask. Just dance.", "You move like someone I used to know."],
+      "refuse_lines": ["Gently. I'm not ready for that."],
+      "reactions": {"perfect": ["...", "She smiles, just slightly."], "good": ["Mm."], "miss": ["She steadies you without a word."]}
+    },
+    "gifts": {"loved": ["pressed_starflower", "heartwood_seed"], "liked": ["traveler_cloak", "moonpetal"], "disliked": []},
+    "gift_lines": {
+      "loved": ["...I haven't seen one of these since... Thank you, Theo."],
+      "liked": ["That's thoughtful."],
+      "neutral": ["Keep it. You'll need it more than me."],
+      "disliked": ["..."]
+    },
+    "dress_up_if": {"love": {"sera": 60}}, "dress_up_refuse": "These clothes have travelled further than you have.",
+    "talk": [
+      {"scene": "sera_reveal", "if": {"flag": "restored_orchard", "not_flag": "sera_revealed"}, "priority": 90},
+      {"scene": "sera_after", "if": {"flag": "sera_revealed"}, "priority": 20},
+      {"scene": "sera_platform", "priority": 10}
+    ],
+    "idle_lines": ["..."]
+  },
+
+  "hilda": {
+    "name": "Hilda", "race": "Human", "title": "Baker", "model": "human_f", "color": "#e3b6a0", "skin": "#f0cdb5", "hair_color": "#b8b2a8",
+    "personality": "A brisk, flour-dusted grandmother who feeds everyone and judges everyone in equal measure.",
+    "difficulty": "Easy",
+    "relationship": {"start_love": 10, "start_obedience": 10, "love_gain": 1.2},
+    "inventory": {},
+    "equipped": {"outfit": "simple_dress", "upper": "work_apron"},
+    "shop": "bakery",
+    "routine": [{"from": 5, "map": "bakery", "x": 3, "y": 3, "wander": 1}, {"from": 18, "map": ""}],
+    "dance": {"favorite_style": "traditional", "favorite_clothing_style": "traditional", "invite_if": {"love": {"hilda": 25}},
+      "invite_refuse": "Ha! At my age? Bring me another sack of flour first.",
+      "intro_lines": ["Mind my hip, dear."], "talk_lines": ["My husband and I won the harvest dance three years running."],
+      "temperament": {"perfect": 1.0, "good": 0.8, "miss": 0.2}, "tempo": -1},
+    "gifts": {"loved": ["wildflower_bouquet", "orchard_apple"], "liked": ["moonpetal"], "disliked": ["ashen_bark"]},
+    "gift_lines": {"loved": ["Oh, aren't you a sweetheart!"], "liked": ["How thoughtful."], "neutral": ["Thank you, dear."], "disliked": ["Hmph. Keep that away from my dough."]},
+    "dress_up_if": {"love": {"hilda": 40}}, "dress_up_refuse": "I've worn this apron for thirty years, young man.",
+    "talk": [
+      {"scene": "hilda_intro", "if": {"not_flag": "met_hilda"}, "priority": 100},
+      {"scene": "hilda_talk", "if": {"flag": "met_hilda"}, "priority": 10}
+    ],
+    "idle_lines": ["Don't touch the cooling racks."]
+  },
+
+  "celine": {
+    "name": "Celine", "race": "Human", "title": "Tailor", "model": "human_f", "color": "#d98bb5", "skin": "#f3d9c8", "hair_color": "#a8343f",
+    "personality": "Chatty, theatrical and obsessed with fabric. She believes the right outfit can change a person's whole life.",
+    "difficulty": "Easy",
+    "relationship": {"start_love": 10, "start_obedience": 5, "love_gain": 1.1},
+    "inventory": {"silk_vest": 1},
+    "equipped": {"upper": "fancy_blouse", "lower": "formal_trousers", "shoes": "ballet_slippers", "accessory": "dancer_ribbon"},
+    "shop": "boutique",
+    "routine": [{"from": 9, "map": "boutique", "x": 3, "y": 3, "wander": 1}, {"from": 19, "map": "town", "x": 21, "y": 9, "wander": 2}, {"from": 21, "map": ""}],
+    "dance": {"favorite_style": "ballroom", "favorite_clothing_style": "elegant", "invite_if": {"love": {"celine": 15}},
+      "invite_refuse": "Darling, not in THOSE boots.",
+      "intro_lines": ["Let's see how my fabrics move!"], "talk_lines": ["The hem! Watch the hem!"],
+      "temperament": {"perfect": 1.1, "good": 0.7, "miss": -0.2}, "tempo": 0},
+    "gifts": {"loved": ["silk_ribbon", "fancy_blouse"], "liked": ["wildflower_bouquet", "dancer_ribbon"], "disliked": ["ashen_bark", "rhythm_stones"]},
+    "gift_lines": {"loved": ["Oh, the texture! Darling, you shouldn't have!"], "liked": ["Charming!"], "neutral": ["How... practical."], "disliked": ["Ew. No."]},
+    "dress_up_if": {"love": {"celine": 25}}, "dress_up_refuse": "Darling, I dress others. Nobody dresses me.",
+    "talk": [
+      {"scene": "celine_intro", "if": {"not_flag": "met_celine"}, "priority": 100},
+      {"scene": "celine_talk", "if": {"flag": "met_celine"}, "priority": 10}
+    ],
+    "idle_lines": ["Everything's handmade, darling."]
+  },
+
+  "pim": {
+    "name": "Old Pim", "race": "Human", "title": "Innkeeper", "model": "human_m", "color": "#a99070", "skin": "#e8c8a8", "hair_color": "#dcdcdc",
+    "personality": "A sleepy, kind innkeeper who has seen every traveler come and go for fifty years.",
+    "difficulty": "Easy",
+    "relationship": {"start_love": 10, "start_obedience": 10, "love_gain": 1.2},
+    "inventory": {},
+    "equipped": {"upper": "plain_vest", "lower": "patched_trousers", "shoes": "old_boots"},
+    "shop": "inn_counter",
+    "routine": [{"from": 0, "map": "inn", "x": 3, "y": 3, "wander": 1}],
+    "dance": {"favorite_style": "ballroom", "invite_if": {"love": {"pim": 30}}, "invite_refuse": "These old knees retired before you were born, lad.",
+      "intro_lines": ["One slow waltz. For old times."], "talk_lines": ["My late wife led. Always."],
+      "temperament": {"perfect": 1.0, "good": 0.8, "miss": 0.3}, "tempo": -2},
+    "gifts": {"loved": ["spiced_cider"], "liked": ["bread", "honey_cake"], "disliked": []},
+    "gift_lines": {"loved": ["Ahh. Now that's a proper gift."], "liked": ["Thank you, lad."], "neutral": ["Hm? Oh, thank you."], "disliked": ["..."]},
+    "dress_up_if": {"love": {"pim": 40}}, "dress_up_refuse": "This vest and I are married, lad.",
+    "talk": [
+      {"scene": "pim_intro", "if": {"not_flag": "room_rented"}, "priority": 100},
+      {"scene": "pim_talk", "priority": 10}
+    ],
+    "idle_lines": ["Mm? Oh, still here."]
+  }
+}

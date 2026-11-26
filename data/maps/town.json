@@ -1,0 +1,315 @@
+{
+  "id": "town",
+  "name": "Willowmere",
+  "scene_background": "backgrounds/town_square.png",
+  "fill": "grass",
+  "legend": {
+    ".": "grass",
+    ",": "flowers",
+    "#": "path",
+    "=": "rail",
+    "_": "platform",
+    "T": "tree",
+    "~": "water",
+    "t": "sand",
+    "m": "cobble",
+    "D": "door",
+    "S": "bld_station",
+    "I": "bld_inn",
+    "K": "bld_bakery",
+    "C": "bld_boutique",
+    "R": "bld_house",
+    "V": "bld_tavern",
+    "M": "bld_magic",
+    "H": "bld_dance"
+  },
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "T=====================================TT",
+    "T__________________#..................TT",
+    "T.SSSS........,,,,.#..................TT",
+    "T.SSSS..IIIII.,,,,.#..KKKK..CCCC.RRRR.TT",
+    "T.SSSS..IIIII...T..#..KKKK..CCCC.RRRR.TT",
+    "T.......IIIII......#..KKKK..CCCC.RRRR.TT",
+    "T.......IIDII......#..KDKK..CDCC.RRRR.TT",
+    "T#######################################",
+    "T,,................#..................TT",
+    "T,,.......ttttttt..#.mmmmmmmmmmm....T.TT",
+    "T,,VVVVVV.ttttttt..#.mmmmmmmmmmm......TT",
+    "T,,VVVVVV.ttttttt..#.mmmmmmmmmmm.MMMM.TT",
+    "T,,VVVVVV.ttttttt..#Tmmmmmmmmmmm.MMMM.TT",
+    "T,,VVVVVV.ttttttt..#.mmmmmmmmmmm.MMMM.TT",
+    "T,,VVVVVV.ttttttt..#.mmmmmmmmmmm.MMMM.TT",
+    "T..VVVDVV..........#.............MMDM.TT",
+    "T#####################################TT",
+    "T..................#...........T......TT",
+    "T.T................#...,,,,,,,,,......TT",
+    "T......HHHHHHHH....#.....~~~~....RRRR.TT",
+    "T......HHHHHHHH..T.#....~~~~~~...RRRR.TT",
+    "T..T...HHHHHHHH....#....~~~~~~~..RRRR.TT",
+    "T......HHHHHHHH....#.....~~~~~........TT",
+    "T......HHHHHHHH..T.#......~~~....RRRR.TT",
+    "T......HHHHDHHH....#..,,,,,,,,,..RRRR.TT",
+    "TT.T.###############.............RRRR.TT",
+    "T.....................T......T........TT",
+    "T....T................................TT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+  ],
+  "labels": [
+    {
+      "text": "Station",
+      "x": 4,
+      "y": 4,
+      "lift": 60
+    },
+    {
+      "text": "Sleepy Lantern Inn",
+      "x": 11,
+      "y": 6,
+      "lift": 70
+    },
+    {
+      "text": "Hilda's Bakery",
+      "x": 24,
+      "y": 6,
+      "lift": 70
+    },
+    {
+      "text": "Celine's Boutique",
+      "x": 30,
+      "y": 6,
+      "lift": 70
+    },
+    {
+      "text": "The Tipsy Giant (Tavern)",
+      "x": 6,
+      "y": 14,
+      "lift": 70
+    },
+    {
+      "text": "Training Yard",
+      "x": 13,
+      "y": 11,
+      "lift": 30
+    },
+    {
+      "text": "Market",
+      "x": 26,
+      "y": 11,
+      "lift": 40
+    },
+    {
+      "text": "Morwen's Curios (Magic)",
+      "x": 35,
+      "y": 15,
+      "lift": 70
+    },
+    {
+      "text": "Old Dance Hall",
+      "x": 11,
+      "y": 23,
+      "lift": 90
+    },
+    {
+      "text": "Moon Pond",
+      "x": 27,
+      "y": 22,
+      "lift": 20
+    },
+    {
+      "text": "East Road",
+      "x": 37,
+      "y": 8,
+      "lift": 80
+    }
+  ],
+  "roads": [
+    {"tile":"path","points":[[19,21],[22,26],[31,26]],"wander":0.8,"widen":0.2},
+    {"tile":"path","points":[[18,18],[8,19],[3,23]],"wander":1,"widen":0.25},
+    {"tile":"path","points":[[20,3],[29,3],[37,2]],"wander":0.8,"widen":0.15}
+  ],
+  "objects": [
+    {
+      "id": "town_train",
+      "type": "train",
+      "x": 10,
+      "y": 1,
+      "asset": "objects/train_wagon.png",
+      "asset_anchor": [62, 88],
+      "label": "Steam Train — Railway"
+    },
+    {
+      "id": "station_board",
+      "type": "job",
+      "x": 7,
+      "y": 3,
+      "label": "Station Work Board",
+      "jobs": [
+        "station_repair"
+      ]
+    },
+    {
+      "id": "welcome_sign",
+      "type": "sign",
+      "x": 13,
+      "y": 3,
+      "label": "Welcome Sign",
+      "text": "Welcome to Willowmere!\nHome of the Old Dance Hall — where every step once sang.\n\nInn: east along the platform. Dance Hall: south road."
+    },
+    {
+      "id": "door_inn",
+      "type": "door",
+      "x": 10,
+      "y": 7,
+      "target": "inn",
+      "tx": 5,
+      "ty": 6,
+      "label": "Sleepy Lantern Inn"
+    },
+    {
+      "id": "door_bakery",
+      "type": "door",
+      "x": 23,
+      "y": 7,
+      "target": "bakery",
+      "tx": 4,
+      "ty": 5,
+      "label": "Hilda's Bakery"
+    },
+    {
+      "id": "door_boutique",
+      "type": "door",
+      "x": 29,
+      "y": 7,
+      "target": "boutique",
+      "tx": 4,
+      "ty": 5,
+      "label": "Celine's Boutique"
+    },
+    {
+      "id": "door_tavern",
+      "type": "door",
+      "x": 6,
+      "y": 16,
+      "target": "tavern",
+      "tx": 6,
+      "ty": 7,
+      "label": "The Tipsy Giant"
+    },
+    {
+      "id": "door_magic",
+      "type": "door",
+      "x": 35,
+      "y": 16,
+      "target": "magic_shop",
+      "tx": 4,
+      "ty": 5,
+      "label": "Morwen's Curios"
+    },
+    {
+      "id": "door_dance",
+      "type": "door",
+      "x": 11,
+      "y": 25,
+      "target": "dance_hall",
+      "tx": 7,
+      "ty": 8,
+      "label": "Old Dance Hall"
+    },
+    {
+      "id": "yard_post",
+      "type": "job",
+      "x": 13,
+      "y": 12,
+      "label": "Training Yard",
+      "jobs": [
+        "yard_laps",
+        "yard_lift",
+        "yard_footwork"
+      ],
+      "glyph": "T"
+    },
+    {
+      "id": "flower_stall",
+      "type": "shop",
+      "x": 23,
+      "y": 11,
+      "shop": "flower_stall",
+      "label": "Flower Stall",
+      "color": "#d46a8f",
+      "glyph": "✿"
+    },
+    {
+      "id": "curio_stall",
+      "type": "shop",
+      "x": 27,
+      "y": 11,
+      "shop": "curio_stall",
+      "label": "Curio Stall",
+      "color": "#8a7a3e"
+    },
+    {
+      "id": "street_stage",
+      "type": "dance_floor",
+      "x": 29,
+      "y": 14,
+      "label": "Street Stage"
+    },
+    {
+      "id": "festival_stage",
+      "type": "dance_floor",
+      "x": 24,
+      "y": 14,
+      "label": "Orchard Festival Stage",
+      "color": "#7fd48a",
+      "if": {
+        "flag": "restored_orchard"
+      }
+    },
+    {
+      "id": "pond_dew",
+      "type": "pickup",
+      "x": 27,
+      "y": 25,
+      "item": "starlit_dew",
+      "label": "Starlit Dew (glimmering at night)",
+      "if": {
+        "hour": [
+          20,
+          4
+        ]
+      }
+    },
+    {
+      "id": "hidden_starflower",
+      "type": "pickup",
+      "x": 3,
+      "y": 27,
+      "item": "pressed_starflower",
+      "hidden": true,
+      "label": "Pressed Starflower"
+    },
+    {
+      "id": "east_veil",
+      "type": "barrier",
+      "x": 38,
+      "y": 8,
+      "power": 1,
+      "label": "Shimmering Veil",
+      "text": "A curtain of silent light blocks the East Road. It hums at a pitch you can almost feel.",
+      "on_break": {
+        "scene": "veil_broken"
+      }
+    },
+    {
+      "id": "to_orchard",
+      "type": "exit",
+      "x": 39,
+      "y": 8,
+      "target": "orchard",
+      "tx": 1,
+      "ty": 8,
+      "label": "To the Ashen Orchard"
+    }
+  ]
+}
