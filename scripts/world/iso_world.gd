@@ -29,6 +29,10 @@ var astar := AStarGrid2D.new()
 var restored := false
 var building_mats: Array = []     # ShaderMaterials of pre-rendered buildings (night glow)
 var building_tops: Array = []     # [{rect: Rect2i footprint, top: float screen y}]
+## Pre-rendered buildings on this map: {mat, img (hit test), top_left, size, rect,
+## door (Vector2i or null), name, label_ids, fade}
+var buildings_live: Array = []
+var hover_building := -1
 
 var ground: Node2D
 var under: Node2D
@@ -129,6 +133,8 @@ func load_map(id: String, at: Vector2i) -> void:
 		obj.position = Iso.to_screen(Vector2(obj.tile))
 		sort_root.add_child(obj)
 		objects.append(obj)
+		if obj.obj_type() == "door" and _building_at_tile(obj.tile) >= 0:
+			obj.hide_art = true   # the building sprite shows the real door
 	refresh_objects()
 
 	player = Actor.new()
@@ -416,7 +422,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_instance_valid(player):
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_click(Iso.to_tile(get_global_mouse_position()))
+		var ct := Iso.to_tile(get_global_mouse_position())
+		if hover_building >= 0 and buildings_live[hover_building]["door"] != null and npc_at(ct) == null:
+			ct = buildings_live[hover_building]["door"]   # clicking a building walks to its entrance
+		_click(ct)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact"):
 		_interact_nearest()
@@ -523,6 +532,8 @@ func _process(delta: float) -> void:
 	if hurt_cd > 0.0:
 		hurt_cd -= delta
 	_update_hover()
+	_update_building_hover()
+	_update_building_fade(delta)
 	_npc_wander(delta)
 	_enemy_ai(delta)
 	for p in pulses:
@@ -589,7 +600,7 @@ func _update_hover() -> void:
 		if obj != null:
 			obj.highlighted = true
 			obj.queue_redraw()
-			text = obj.label()
+			text = "" if obj.hide_art else obj.label()   # building doors use the sign
 	hover_changed.emit(text)
 	under.queue_redraw()
 
@@ -751,21 +762,126 @@ func _spawn_buildings() -> Dictionary:
 	var covered := {}
 	building_mats.clear()
 	building_tops.clear()
+	buildings_live.clear()
+	hover_building = -1
 	for b in DB.buildings.get(map_id, []):
 		var strips := BuildingStrip.make_strips(b)
 		if strips.is_empty():
 			continue
 		for s in strips:
 			sort_root.add_child(s)
-		building_mats.append((strips[0] as CanvasItem).material)
+		var bmat: ShaderMaterial = (strips[0] as CanvasItem).material
+		building_mats.append(bmat)
 		var rect := Rect2i(int(b["x"]), int(b["y"]), int(b["w"]), int(b["h"]))
 		var anchor: Array = b.get("anchor", [0, 0])
+		var tex := Assets.texture(str(b["sprite"]))
+		var door = null
+		for o in map_def.get("objects", []):
+			var ot := Vector2i(int(o.get("x", 0)), int(o.get("y", 0)))
+			if str(o.get("type", "")) == "door" and rect.has_point(ot):
+				door = ot
+		var bname := ""
+		var label_ids: Array = []
+		var labels: Array = map_def.get("labels", [])
+		for li in labels.size():
+			if rect.has_point(Vector2i(int(labels[li].get("x", 0)), int(labels[li].get("y", 0)))):
+				label_ids.append(li)
+				bname = str(labels[li].get("text", ""))
+		buildings_live.append({"mat": bmat, "img": tex.get_image(), "rect": rect, "door": door, "name": bname,
+			"label_ids": label_ids, "fade": 1.0, "size": Vector2(tex.get_size()),
+			"top_left": Iso.to_screen(Vector2(rect.position)) - Vector2(float(anchor[0]), float(anchor[1]))})
 		building_tops.append({"rect": rect, "top": Iso.to_screen(Vector2(rect.position)).y - float(anchor[1])})
 		for y in range(rect.position.y, rect.end.y):
 			for x in range(rect.position.x, rect.end.x):
 				if y < grid.size() and x < (grid[y] as Array).size() and str(grid[y][x]) == str(b.get("tile", "")):
 					covered[Vector2i(x, y)] = true
 	return covered
+
+
+func _building_at_tile(t: Vector2i) -> int:
+	for i in buildings_live.size():
+		if (buildings_live[i]["rect"] as Rect2i).has_point(t):
+			return i
+	return -1
+
+
+## Index of the building whose visible pixels are under a screen point
+## (front-most wins), or -1.
+func _building_at_point(p: Vector2) -> int:
+	var best := -1
+	var best_y := -INF
+	for i in buildings_live.size():
+		var b: Dictionary = buildings_live[i]
+		var local: Vector2 = p - b["top_left"]
+		if not Rect2(Vector2.ZERO, b["size"]).has_point(local):
+			continue
+		if (b["img"] as Image).get_pixelv(Vector2i(local)).a < 0.5:
+			continue
+		var r: Rect2i = b["rect"]
+		var front := Iso.to_screen(Vector2(r.end - Vector2i.ONE)).y
+		if front > best_y:
+			best_y = front
+			best = i
+	return best
+
+
+func _update_building_hover() -> void:
+	var idx := -1
+	var t := hover_tile
+	if npc_at(t) == null:
+		var obj := object_at(t)
+		if obj != null and obj.obj_type() == "door":
+			idx = _building_at_tile(obj.tile)
+		elif obj == null:
+			idx = _building_at_point(get_global_mouse_position())
+	if idx == hover_building:
+		return
+	if hover_building >= 0:
+		(buildings_live[hover_building]["mat"] as ShaderMaterial).set_shader_parameter("hover", 0.0)
+	hover_building = idx
+	if idx >= 0:
+		(buildings_live[idx]["mat"] as ShaderMaterial).set_shader_parameter("hover", 1.0)
+		hover_changed.emit("")   # the name is shown as a sign above the door
+	else:
+		hover_tile = Vector2i(-9999, -9999)   # let the tile hover recompute its text
+		_update_hover()
+
+
+## Buildings standing between the camera and the player turn see-through.
+func _update_building_fade(delta: float) -> void:
+	var pp := player.position + Vector2(0, -14)
+	var k := roundi(player.position.x / (Iso.TILE_W * 0.5))
+	for b in buildings_live:
+		var target := 1.0
+		var r: Rect2i = b["rect"]
+		var local: Vector2 = pp - b["top_left"]
+		var k_min := r.position.x - (r.end.y - 1)
+		var k_max := (r.end.x - 1) - r.position.y
+		if k >= k_min and k <= k_max and Rect2(Vector2.ZERO, b["size"]).has_point(local) \
+				and (b["img"] as Image).get_pixelv(Vector2i(local)).a > 0.5:
+			var gy := mini(r.end.y - 1, r.end.x - 1 - k)
+			var strip_y := Iso.to_screen(Vector2(gy + k, gy)).y - 1.0
+			if strip_y > player.position.y:
+				target = 0.42
+		var f := move_toward(float(b["fade"]), target, delta * 3.0)
+		if not is_equal_approx(f, float(b["fade"])):
+			b["fade"] = f
+			(b["mat"] as ShaderMaterial).set_shader_parameter("fade", f)
+
+
+func _sign_pos(b: Dictionary) -> Vector2:
+	var r: Rect2i = b["rect"]
+	var d: Vector2 = Vector2(b["door"]) if b["door"] != null else Vector2(r.position.x + (r.size.x - 1) * 0.5, r.end.y - 1)
+	return Iso.to_screen(Vector2(d.x, d.y + 0.5)) + Vector2(0, -88)
+
+
+func _draw_sign(font: Font, text: String, p: Vector2) -> void:
+	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var box := Rect2(p.x - tw * 0.5 - 8, p.y - 15, tw + 16, 21)
+	overlay.draw_rect(box, Color(0.12, 0.08, 0.1, 0.88))
+	overlay.draw_rect(box, Color(1.0, 0.86, 0.48, 0.9), false, 1.5)
+	overlay.draw_line(Vector2(p.x, box.end.y), Vector2(p.x, box.end.y + 8), Color(1.0, 0.86, 0.48, 0.9), 1.5)
+	overlay.draw_string(font, Vector2(p.x - tw * 0.5, p.y + 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#fff3d6"))
 
 
 func _update_tint() -> void:
@@ -802,7 +918,19 @@ func _draw_under() -> void:
 
 func _draw_overlay() -> void:
 	var font := ThemeDB.fallback_font
-	for l in map_def.get("labels", []):
+	var skip := {}
+	for b in buildings_live:
+		for li in b["label_ids"]:
+			skip[li] = true
+	if hover_building >= 0:
+		var hb: Dictionary = buildings_live[hover_building]
+		if str(hb["name"]) != "":
+			_draw_sign(font, str(hb["name"]), _sign_pos(hb))
+	var all_labels: Array = map_def.get("labels", [])
+	for li in all_labels.size():
+		if skip.has(li):
+			continue
+		var l: Dictionary = all_labels[li]
 		var lp := Iso.to_screen(Vector2(float(l.get("x", 0)), float(l.get("y", 0))))
 		var lift := float(l.get("lift", 60))
 		for bt in building_tops:

@@ -2,11 +2,22 @@
 //  * 1 px ink outline around the silhouette, and soft ink on strong inner edges
 //  * a rim of light on edges facing the light (top-left)
 //  * colour posterized into a few tones with the same ordered dither as the ground
-//  * warm window glow at night, compensated for the day/night CanvasModulate
+//  * warm window glow at night with a soft bloom halo (also spilling past the
+//    silhouette), compensated for the day/night CanvasModulate
 //  * contact shading where the walls meet the ground (footprint base line)
+//  * hover: the real entrance (door mask) brightens with a pulsing warm rim
+//  * fade: see-through when the player walks behind the building
 shader_type canvas_item;
 
-uniform sampler2D lights_tex : filter_nearest;
+uniform sampler2D lights_tex : hint_default_black, filter_nearest;
+uniform sampler2D door_tex : hint_default_black, filter_nearest;
+uniform float hover = 0.0;
+uniform vec3 lamp_warm : source_color = vec3(1.0, 0.78, 0.38);
+uniform vec3 lamp_hot : source_color = vec3(1.0, 0.95, 0.74);
+uniform float bloom = 1.7;
+uniform float bloom_radius = 2.5;   // in sprite pixels
+uniform float fade = 1.0;
+uniform vec3 door_glow : source_color = vec3(1.0, 0.86, 0.48);
 uniform float night = 0.0;
 uniform vec3 tint_comp = vec3(1.0);          // 1 / CanvasModulate colour
 uniform vec4 outline_color : source_color = vec4(0.10, 0.08, 0.12, 1.0);
@@ -29,6 +40,25 @@ float bayer2(vec2 a) {
 float bayer4(vec2 a) {
 	return bayer2(0.5 * a) * 0.25 + bayer2(a);
 }
+float lamp_at(vec2 uv) {
+	return texture(lights_tex, uv).r;
+}
+
+// Soft halo: average lamp intensity on two rings around the pixel.
+float halo_at(vec2 uv, vec2 px) {
+	float h = 0.0;
+	for (int i = 0; i < 8; i++) {
+		float a = float(i) * 0.7853982 + 0.39;
+		vec2 d = vec2(cos(a), sin(a)) * px;
+		h += lamp_at(uv + d * bloom_radius) * 0.55 + lamp_at(uv + d * bloom_radius * 2.4) * 0.45;
+	}
+	return h / 8.0;
+}
+
+vec3 lamp_color(float gi) {
+	return mix(lamp_warm, lamp_hot, smoothstep(0.65, 1.0, gi)) * (0.8 + 0.3 * gi);
+}
+
 float luma(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
 }
@@ -39,7 +69,15 @@ void fragment() {
 	if (c.a < 0.5) {
 		float n = texture(TEXTURE, UV + vec2(px.x, 0.0)).a + texture(TEXTURE, UV - vec2(px.x, 0.0)).a
 			+ texture(TEXTURE, UV + vec2(0.0, px.y)).a + texture(TEXTURE, UV - vec2(0.0, px.y)).a;
-		COLOR = n > 0.0 ? outline_color : vec4(0.0);
+		if (n > 0.0) {
+			COLOR = vec4(outline_color.rgb, outline_color.a * fade);
+		} else if (night > 0.01) {
+			// Light spilling past the building's edge.
+			float h = halo_at(UV, px);
+			COLOR = vec4(lamp_warm * tint_comp, clamp(h * bloom * night * 0.9, 0.0, 0.6) * fade);
+		} else {
+			COLOR = vec4(0.0);
+		}
 	} else {
 		vec3 col = c.rgb;
 		float l = luma(col);
@@ -64,8 +102,30 @@ void fragment() {
 		float d = (bayer4(floor(UV / px)) - 0.5) * dither;
 		col = clamp(floor(col * levels + d + 0.5) / levels, 0.0, 1.0);
 		// Windows light up at night.
-		vec3 glow = texture(lights_tex, UV).rgb;
-		col = mix(col, glow * tint_comp * 1.15, clamp(luma(glow) * night * 1.4, 0.0, 1.0));
-		COLOR = vec4(col, 1.0);
+		// Lamp colour comes from the intensity: warm amber, hot cores in bright windows.
+		float gi = lamp_at(UV);
+		if (night > 0.01) {
+			float k = clamp(gi * night * 2.2, 0.0, 1.0);
+			col = mix(col, lamp_color(gi) * tint_comp, k);
+			// Bloom: soft light on the wall around lit windows (additive).
+			col += lamp_warm * tint_comp * halo_at(UV, px) * bloom * night * (1.0 - k);
+		}
+		// Hovered: the entrance lights up and gets a pulsing warm rim.
+		if (hover > 0.0) {
+			float pulse = 0.65 + 0.35 * sin(TIME * 4.5);
+			if (texture(door_tex, UV).r > 0.5) {
+				col = mix(col, min(col * 1.3 + door_glow * 0.22, vec3(1.0)), hover * pulse);
+			} else {
+				float rim_m = 0.0;
+				for (int i = 0; i < 8; i++) {
+					float a = float(i) * 0.7853982;
+					rim_m = max(rim_m, texture(door_tex, UV + vec2(cos(a), sin(a)) * px * 1.5).r);
+				}
+				if (rim_m > 0.5) {
+					col = mix(col, door_glow, hover * (0.55 + 0.45 * pulse));
+				}
+			}
+		}
+		COLOR = vec4(col, fade);
 	}
 }

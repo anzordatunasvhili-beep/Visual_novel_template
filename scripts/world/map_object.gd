@@ -33,7 +33,12 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+var hide_art := false   # e.g. a door that is part of a pre-rendered building
+
+
 func _draw() -> void:
+	if hide_art:
+		return
 	var tex := Assets.texture(str(data.get("asset", "")))
 	if tex != null:
 		if data.has("asset_anchor"):

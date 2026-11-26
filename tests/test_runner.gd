@@ -8,6 +8,7 @@ const DanceSession = preload("res://scripts/dance/dance_session.gd")
 const VNScene = preload("res://scripts/scenes/vn_scene.gd")
 const DanceScene = preload("res://scripts/scenes/dance_scene.gd")
 const Main = preload("res://scripts/main.gd")
+const Iso = preload("res://scripts/world/iso.gd")
 
 var failures := 0
 var passes := 0
@@ -234,6 +235,18 @@ func test_buildings() -> void:
 	check(n_strips > 20, "building strips spawned in town")
 	check(n_inn_blocks == 0, "placeholder blocks replaced by the sprite")
 	check(not w.is_walkable(Vector2i(int(inn["x"]), int(inn["y"]))), "building footprint stays solid")
+	var hidden_doors := 0
+	for o in w.objects:
+		if o.obj_type() == "door" and o.hide_art:
+			hidden_doors += 1
+	check(hidden_doors >= 6, "placeholder door markers hidden on buildings")
+	var bi := w._building_at_tile(Vector2i(10, 7))
+	check(bi >= 0 and w.buildings_live[bi]["door"] == Vector2i(10, 7), "inn knows its door")
+	check(str(w.buildings_live[bi]["name"]) == "Sleepy Lantern Inn", "inn takes its map label as name")
+	var door_px := Iso.to_screen(Vector2(10, 7.5)) + Vector2(0, -20)
+	check(w._building_at_point(door_px) == bi, "pixel hit test finds the inn at its door")
+	check(w._building_at_point(Vector2(-99999, -99999)) == -1, "no building far away")
+	check(str(inn.get("door_mask", "")) != "" and Assets.texture(str(inn["door_mask"])) != null, "door mask rendered")
 	w.queue_free()
 	await get_tree().process_frame
 

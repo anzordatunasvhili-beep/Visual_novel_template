@@ -198,8 +198,10 @@ _gmesh.materials.append(_hold)
 GROUND = bpy.data.objects.new("GroundHoldout", _gmesh)
 sc.collection.objects.link(GROUND)
 
-LIGHT_ON = flat_material("LightMaskOn", (1.0, 0.72, 0.32, 1.0))
-LIGHT_DIM = flat_material("LightMaskDim", (0.62, 0.42, 0.2, 1.0))
+# The light mask stores lamp intensity only (red channel); the game shader colours it.
+LIGHT_ON = flat_material("LightMaskOn", (1.0, 1.0, 1.0, 1.0))
+DOOR_ON = flat_material("DoorMask", (1.0, 1.0, 1.0, 1.0))
+LIGHT_DIM = flat_material("LightMaskDim", (0.3, 0.3, 0.3, 1.0))
 LIGHT_OFF = flat_material("LightMaskOff", (0.0, 0.0, 0.0, 1.0))
 
 
@@ -274,6 +276,7 @@ def build(b, style, mats, rng):
     coll = bpy.data.collections.new(b["id"])
     sc.collection.children.link(coll)
     made = []
+    doors = []                   # entrance modules (rendered into the door mask)
     w, h, n = b["w"], b["h"], int(style.get("storeys", 2))
     shop = style.get("ground", "house") == "shop" and w >= 3
     g_height = L1 if shop else HS
@@ -301,7 +304,9 @@ def build(b, style, mats, rng):
         if free and rng.random() < float(style.get("extra_shopfront", 0.6)):
             starts.append(rng.choice(free))
         for st in starts:
-            place(coll, "shopfront", (-1 + 2 * st, yf, 0.0), "front", "g", mats, made)
+            ob = place(coll, "shopfront", (-1 + 2 * st, yf, 0.0), "front", "g", mats, made)
+            if st == starts[0] and door is not None:
+                doors.append(ob)
             shop_cols.update(range(st, st + 3))
     ground_win = {"window_plain": 2, "window_arch": 1}
     for face, i, (x, y) in faces():
@@ -319,7 +324,7 @@ def build(b, style, mats, rng):
             else:
                 place(coll, "ground_wall", (x, y, 0.0), face, "g", mats, made)
         elif face == "front" and i == (door if door is not None else -1):
-            place(coll, "balcony_door", (x, y, 0.0), face, "g", mats, made)
+            doors.append(place(coll, "balcony_door", (x, y, 0.0), face, "g", mats, made))
         else:
             kind = pick(rng, house_ground)
             place(coll, kind, (x, y, 0.0), face, "g", mats, made)
@@ -359,7 +364,7 @@ def build(b, style, mats, rng):
                 place(coll, "flat_edge", (xr, y0, zf), "right", "u", mats, made)
             else:
                 place(coll, "flat_centre", (x0, y0, zf), "front", "u", mats, made)
-    return coll, made
+    return coll, made, doors
 
 
 # ---------------------------------------------------------------- capture
@@ -469,7 +474,7 @@ for map_id in MAPS:
         if style.get("palette_variants"):
             pal.update(rng.choice(style["palette_variants"]))
         mats = material_set(b["id"], pal, rng, JIT)
-        coll, made = build(b, style, mats, rng)
+        coll, made, doors = build(b, style, mats, rng)
         x0, y0, x1, y1 = frame(made)
         base = os.path.join(OUT_DIR, b["id"])
         render_to(base + "_4x.png", x0, y0, x1, y1)
@@ -484,11 +489,20 @@ for map_id in MAPS:
                 slot.material = lamp if (slot.material and slot.material.name.endswith("_glass")) else LIGHT_OFF
         render_to(base + "_lights_4x.png", x0, y0, x1, y1)
         downsample(base + "_lights_4x.png", base + "_lights.png", alpha_from=mask)
+        # Door mask: the entrance module in white, everything else opaque black
+        # (so parts in front of the door still hide it). Used for the hover glow.
+        if doors:
+            for ob in made:
+                for slot in ob.material_slots:
+                    slot.material = DOOR_ON if ob in doors else LIGHT_OFF
+            render_to(base + "_door_4x.png", x0, y0, x1, y1)
+            downsample(base + "_door_4x.png", base + "_door.png", alpha_from=mask)
         for ob in made:
             bpy.data.objects.remove(ob)
         bpy.data.collections.remove(coll)
         entry = {k: b[k] for k in ("id", "tile", "x", "y", "w", "h")}
         entry.update({"sprite": f"buildings/{b['id']}.png", "lights": f"buildings/{b['id']}_lights.png",
+                      "door_mask": f"buildings/{b['id']}_door.png" if doors else "",
                       "anchor": [-x0 // SS, -y0 // SS], "size": [(x1 - x0) // SS, (y1 - y0) // SS]})
         result[map_id].append(entry)
         print(f"built {b['id']} {b['w']}x{b['h']} storeys={style.get('storeys')} in {time.time() - t0:.1f}s")
