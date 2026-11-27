@@ -201,6 +201,31 @@ sc.collection.objects.link(GROUND)
 # The light mask stores lamp intensity only (red channel); the game shader colours it.
 LIGHT_ON = flat_material("LightMaskOn", (1.0, 1.0, 1.0, 1.0))
 DOOR_ON = flat_material("DoorMask", (1.0, 1.0, 1.0, 1.0))
+
+
+def up_material():
+    """Data pass: G = how much a surface faces up (where snow settles)."""
+    m = bpy.data.materials.new("UpMask")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = 0.35
+    mr.inputs["From Max"].default_value = 0.8
+    comb = nt.nodes.new("ShaderNodeCombineColor")
+    em = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(geo.outputs["Normal"], sep.inputs["Vector"])
+    nt.links.new(sep.outputs["Z"], mr.inputs["Value"])
+    nt.links.new(mr.outputs["Result"], comb.inputs["Green"])
+    nt.links.new(comb.outputs["Color"], em.inputs["Color"])
+    nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+    return m
+
+
+UP_MASK = up_material()
 LIGHT_DIM = flat_material("LightMaskDim", (0.3, 0.3, 0.3, 1.0))
 LIGHT_OFF = flat_material("LightMaskOff", (0.0, 0.0, 0.0, 1.0))
 
@@ -497,11 +522,17 @@ for map_id in MAPS:
                     slot.material = DOOR_ON if ob in doors else LIGHT_OFF
             render_to(base + "_door_4x.png", x0, y0, x1, y1)
             downsample(base + "_door_4x.png", base + "_door.png", alpha_from=mask)
+        # Snow mask: surfaces facing up (roofs, ledges, sills).
+        for ob in made:
+            for slot in ob.material_slots:
+                slot.material = UP_MASK
+        render_to(base + "_data_4x.png", x0, y0, x1, y1)
+        downsample(base + "_data_4x.png", base + "_data.png", alpha_from=mask)
         for ob in made:
             bpy.data.objects.remove(ob)
         bpy.data.collections.remove(coll)
         entry = {k: b[k] for k in ("id", "tile", "x", "y", "w", "h")}
-        entry.update({"sprite": f"buildings/{b['id']}.png", "lights": f"buildings/{b['id']}_lights.png",
+        entry.update({"sprite": f"buildings/{b['id']}.png", "lights": f"buildings/{b['id']}_lights.png", "data": f"buildings/{b['id']}_data.png",
                       "door_mask": f"buildings/{b['id']}_door.png" if doors else "",
                       "anchor": [-x0 // SS, -y0 // SS], "size": [(x1 - x0) // SS, (y1 - y0) // SS]})
         result[map_id].append(entry)

@@ -10,6 +10,7 @@
    "h": 3,
    "sprite": "buildings/town_station_2_3.png",
    "lights": "buildings/town_station_2_3_lights.png",
+   "data": "buildings/town_station_2_3_data.png",
    "door_mask": "",
    "anchor": [
     105,
@@ -29,6 +30,7 @@
    "h": 4,
    "sprite": "buildings/town_inn_8_4.png",
    "lights": "buildings/town_inn_8_4_lights.png",
+   "data": "buildings/town_inn_8_4_data.png",
    "door_mask": "buildings/town_inn_8_4_door.png",
    "anchor": [
     140,
@@ -48,6 +50,7 @@
    "h": 4,
    "sprite": "buildings/town_bakery_22_4.png",
    "lights": "buildings/town_bakery_22_4_lights.png",
+   "data": "buildings/town_bakery_22_4_data.png",
    "door_mask": "buildings/town_bakery_22_4_door.png",
    "anchor": [
     140,
@@ -67,6 +70,7 @@
    "h": 4,
    "sprite": "buildings/town_boutique_28_4.png",
    "lights": "buildings/town_boutique_28_4_lights.png",
+   "data": "buildings/town_boutique_28_4_data.png",
    "door_mask": "buildings/town_boutique_28_4_door.png",
    "anchor": [
     137,
@@ -86,6 +90,7 @@
    "h": 4,
    "sprite": "buildings/town_house_33_4.png",
    "lights": "buildings/town_house_33_4_lights.png",
+   "data": "buildings/town_house_33_4_data.png",
    "door_mask": "",
    "anchor": [
     137,
@@ -105,6 +110,7 @@
    "h": 6,
    "sprite": "buildings/town_tavern_3_11.png",
    "lights": "buildings/town_tavern_3_11_lights.png",
+   "data": "buildings/town_tavern_3_11_data.png",
    "door_mask": "buildings/town_tavern_3_11_door.png",
    "anchor": [
     201,
@@ -124,6 +130,7 @@
    "h": 5,
    "sprite": "buildings/town_magic_33_12.png",
    "lights": "buildings/town_magic_33_12_lights.png",
+   "data": "buildings/town_magic_33_12_data.png",
    "door_mask": "buildings/town_magic_33_12_door.png",
    "anchor": [
     174,
@@ -143,6 +150,7 @@
    "h": 6,
    "sprite": "buildings/town_dance_7_20.png",
    "lights": "buildings/town_dance_7_20_lights.png",
+   "data": "buildings/town_dance_7_20_data.png",
    "door_mask": "buildings/town_dance_7_20_door.png",
    "anchor": [
     206,
@@ -162,6 +170,7 @@
    "h": 3,
    "sprite": "buildings/town_house_33_20.png",
    "lights": "buildings/town_house_33_20_lights.png",
+   "data": "buildings/town_house_33_20_data.png",
    "door_mask": "",
    "anchor": [
     105,
@@ -181,6 +190,7 @@
    "h": 3,
    "sprite": "buildings/town_house_33_24.png",
    "lights": "buildings/town_house_33_24_lights.png",
+   "data": "buildings/town_house_33_24_data.png",
    "door_mask": "",
    "anchor": [
     108,

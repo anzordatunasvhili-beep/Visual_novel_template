@@ -20,6 +20,7 @@ signal scene_requested(scene_id: String)
 signal dance_requested(config: Dictionary)
 signal warp_requested(map_id: String, x: int, y: int)
 signal game_loaded
+signal weather_changed(kind: String)
 
 
 func _ready() -> void:
@@ -33,7 +34,7 @@ func _setup_input() -> void:
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"interact": [KEY_E], "pulse": [KEY_R], "advance": [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER],
 		"open_inventory": [KEY_I], "open_wardrobe": [KEY_C], "open_stats": [KEY_K],
-		"open_bonds": [KEY_B], "open_quests": [KEY_J], "quick_save": [KEY_F5], "quick_load": [KEY_F9],
+		"open_bonds": [KEY_B], "open_quests": [KEY_J], "quick_save": [KEY_F5], "quick_load": [KEY_F9], "weather_cycle": [KEY_F6],
 	}
 	for action in map:
 		if not InputMap.has_action(action):

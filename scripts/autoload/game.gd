@@ -45,6 +45,7 @@ func new_game() -> void:
 	quests = {}
 	unlocked_moves = {}
 	last_dance = {}
+	Weather.reset()
 	stats = {}
 	var base: Dictionary = DB.cfg("start_stats", {})
 	for s in STAT_IDS:
@@ -581,12 +582,14 @@ func to_save() -> Dictionary:
 		"chars": cs, "quests": quests, "unlocked_moves": unlocked_moves,
 		"current_map": current_map, "player_tile": [player_tile.x, player_tile.y],
 		"last_dance": last_dance,
+		"weather": Weather.to_dict(),
 	}
 
 
 func from_save(d: Dictionary) -> void:
 	new_game()
 	money = int(d.get("money", money))
+	Weather.from_dict(d.get("weather", {}))
 	day = int(d.get("day", 1))
 	hour = int(d.get("hour", 8))
 	minute = int(d.get("minute", 0))

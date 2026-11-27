@@ -35,6 +35,8 @@ func _ready() -> void:
 	await test_maps()
 	test_terrain_and_roads()
 	await test_buildings()
+	test_weather()
+	await test_props()
 	await test_scenes()
 	await test_main_smoke()
 	print("== %d passed, %d failed ==" % [passes, failures])
@@ -202,6 +204,90 @@ func test_save_load() -> void:
 	check(Game.love("jax") >= 12, "relationships restored")
 	check(Game.inventory.count("moonpetal") == 3, "inventory restored")
 	check(Game.equipped("player")["upper"] == "linen_shirt", "clothing restored")
+
+
+func test_weather() -> void:
+	print("weather")
+	Game.new_game()
+	check(Weather.kind == str(DB.weather.get("start", "clear")), "new game starts with the default weather")
+	Weather.set_weather("rain", true)
+	check(Weather.rain > 0.5 and Weather.snowfall == 0.0, "rain sets rain intensity")
+	var was_paused := Game.clock_paused
+	Game.started = true
+	Game.clock_paused = false
+	for i in 120:
+		Weather._process(0.5)
+	check(Weather.wet > 0.5, "ground gets wet while it rains (%.2f)" % Weather.wet)
+	Weather.set_weather("snow", true)
+	for i in 240:
+		Weather._process(0.5)
+	check(Weather.snow > 0.8 and Weather.freeze > 0.8, "snow covers the ground and the pond freezes")
+	check(Weather.wet < 0.5, "snow replaces puddles")
+	var saved := Game.to_save()
+	Weather.reset()
+	check(Weather.snow == 0.0, "reset clears snow")
+	Game.from_save(saved)
+	check(Weather.kind == "snow" and Weather.snow > 0.8, "weather survives save / load")
+	Weather.set_weather("clear", true)
+	for i in 400:
+		Weather._process(0.5)
+	check(Weather.snow < 0.2 and Weather.freeze < 0.5, "snow melts and ice thaws in clear weather")
+	var k0 := Weather.kind
+	check(Weather.cycle() != k0, "F6 cycles the weather")
+	Rules.apply({"weather": "storm"})
+	check(Weather.kind == "storm", "weather effect from data")
+	Weather.reset()
+	Game.clock_paused = was_paused
+
+
+func test_props() -> void:
+	print("props")
+	const Props = preload("res://scripts/world/props.gd")
+	const PropSprite = preload("res://scripts/world/prop_sprite.gd")
+	check(DB.props.get("trees", []).size() >= 10 and DB.props.get("lamps", []).size() == 2, "tree and lamp sprites generated")
+	Game.new_game()
+	var w := World.new()
+	add_child(w)
+	w.load_map("town", Vector2i(16, 9))
+	var plan: Dictionary = w.prop_plan
+	var tree_tiles := 0
+	for y in w.h:
+		for x in w.w:
+			if str(DB.tile(str(w.grid[y][x])).get("prop", "")) != "":
+				tree_tiles += 1
+	var from_tiles := 0
+	var variants := {}
+	for tr in plan["trees"]:
+		variants[str(tr["variant"]["id"])] = true
+		if str(DB.tile(str(w.grid[tr["tile"].y][tr["tile"].x])).get("prop", "")) != "":
+			from_tiles += 1
+	check(from_tiles == tree_tiles, "every tree tile gets a tree (%d)" % tree_tiles)
+	check(variants.size() >= 10, "trees vary (%d different sprites)" % variants.size())
+	var again := Props.plan(w.grid, w.map_seed(w.map_def), w._prop_blocked(w.map_def, Vector2i(16, 9)))
+	check(again["trees"].size() == plan["trees"].size() and again["lamps"].size() == plan["lamps"].size(), "placement is deterministic")
+	var doors_free := true
+	for o in w.map_def.get("objects", []):
+		var ot := Vector2i(int(o["x"]), int(o["y"]))
+		for s in plan["solid"]:
+			if Iso.chebyshev(s, ot) <= 1:
+				doors_free = false
+	check(doors_free, "no scattered tree or lamp next to an object or door")
+	check(plan["lamps"].size() >= 6, "street lamps placed (%d)" % plan["lamps"].size())
+	var by_road := true
+	for l in plan["lamps"]:
+		var t: Vector2i = l["tile"]
+		if not (str(w.grid[t.y][t.x + 1]) == "path" or str(w.grid[t.y + 1][t.x]) == "path"):
+			by_road = false
+		if w.is_walkable(t):
+			by_road = false
+	check(by_road, "lamps stand beside a road and block their tile")
+	var sprites := 0
+	for c in w.sort_root.get_children():
+		if c is PropSprite:
+			sprites += 1
+	check(sprites == plan["trees"].size() + plan["lamps"].size(), "tree and lamp sprites spawned (%d)" % sprites)
+	w.queue_free()
+	await get_tree().process_frame
 
 
 func test_buildings() -> void:

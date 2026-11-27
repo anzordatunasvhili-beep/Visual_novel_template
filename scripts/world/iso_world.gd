@@ -13,6 +13,8 @@ const MapObject = preload("res://scripts/world/map_object.gd")
 const Ground = preload("res://scripts/world/ground_layer.gd")
 const RoadGen = preload("res://scripts/world/road_gen.gd")
 const BuildingStrip = preload("res://scripts/world/building_strip.gd")
+const Props = preload("res://scripts/world/props.gd")
+const PropSprite = preload("res://scripts/world/prop_sprite.gd")
 
 signal interact_npc(char_id: String)
 signal interact_object(obj: Dictionary)
@@ -33,6 +35,7 @@ var building_tops: Array = []     # [{rect: Rect2i footprint, top: float screen 
 ## door (Vector2i or null), name, label_ids, fade}
 var buildings_live: Array = []
 var hover_building := -1
+var prop_plan: Dictionary = {}     # trees and lamps of this map (props.gd)
 
 var ground: Node2D
 var under: Node2D
@@ -104,7 +107,8 @@ func load_map(id: String, at: Vector2i) -> void:
 	grid = _build_grid(def)
 	h = grid.size()
 	w = (grid[0] as Array).size() if h > 0 else 0
-	ground.setup(grid, w, h, map_seed(def))
+	prop_plan = {} if def.get("indoor", false) else Props.plan(grid, map_seed(def), _prop_blocked(def, at))
+	ground.setup(grid, w, h, map_seed(def), prop_plan)
 
 	astar = AStarGrid2D.new()
 	astar.region = Rect2i(0, 0, w, h)
@@ -113,6 +117,8 @@ func load_map(id: String, at: Vector2i) -> void:
 	astar.update()
 	base_solid.clear()
 	var covered := _spawn_buildings()
+	for tile in _spawn_props():
+		covered[tile] = true
 	for y in h:
 		for x in w:
 			var tdef: Dictionary = DB.tile(str(grid[y][x]))
@@ -430,6 +436,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact"):
 		_interact_nearest()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("weather_cycle"):
+		Weather.cycle()
+		Events.notify.emit("Weather: " + Weather.display_name())
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pulse"):
 		pulse()
 		get_viewport().set_input_as_handled()
@@ -531,6 +541,7 @@ func _process(delta: float) -> void:
 		ward_time -= delta
 	if hurt_cd > 0.0:
 		hurt_cd -= delta
+	_update_tint()
 	_update_hover()
 	_update_building_hover()
 	_update_building_fade(delta)
@@ -756,6 +767,75 @@ func _on_flag_changed(_flag: String) -> void:
 	refresh_objects()
 
 
+## Tiles that trees and lamps must leave free: building footprints, objects and
+## the tiles around them, door targets, NPC routine spots, enemies, the spawn.
+func _prop_blocked(def: Dictionary, at: Vector2i) -> Dictionary:
+	var b := {}
+	var mark := func(t: Vector2i, r: int) -> void:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				b[t + Vector2i(dx, dy)] = true
+	for y in grid.size():
+		for x in (grid[y] as Array).size():
+			if DB.tile(str(grid[y][x])).get("footprint", false):
+				mark.call(Vector2i(x, y), 1)
+	for o in def.get("objects", []):
+		mark.call(Vector2i(int(o.get("x", 0)), int(o.get("y", 0))), 1)
+	for e in def.get("enemies", []):
+		mark.call(Vector2i(int(e.get("x", 0)), int(e.get("y", 0))), int(e.get("radius", 1)))
+	for cid in DB.characters:
+		for r in DB.characters[cid].get("routine", []):
+			if str(r.get("map", "")) == map_id:
+				mark.call(Vector2i(int(r.get("x", 0)), int(r.get("y", 0))), 1)
+	for t in def.get("triggers", []):
+		var a: Array = t.get("area", [])
+		if a.size() == 4:
+			for yy in range(int(a[1]), int(a[1]) + int(a[3])):
+				for xx in range(int(a[0]), int(a[0]) + int(a[2])):
+					b[Vector2i(xx, yy)] = true
+	mark.call(at, 1)
+	return b
+
+
+## Trees and street lamps from the plan. Returns the tiles they replace or block.
+func _spawn_props() -> Array:
+	var used: Array = []
+	for tr in prop_plan.get("trees", []):
+		var t: Vector2i = tr["tile"]
+		var node := PropSprite.make(tr["variant"], {"canopy": tr["canopy"], "fruit": tr["fruit"], "seed": tr["seed"],
+			"scale": tr["scale"], "flip": tr["flip"], "grass": _grass_colors(t)})
+		if node == null:
+			continue
+		node.position = Iso.to_screen(Vector2(t) + tr["offset"])
+		sort_root.add_child(node)
+		used.append(t)
+	for l in prop_plan.get("lamps", []):
+		var t: Vector2i = l["tile"]
+		var node := PropSprite.make(l["variant"], {"canopy": Color.WHITE, "seed": float(t.x * 7 + t.y) * 0.013, "sway": 0.3, "grass": _grass_colors(t)})
+		if node == null:
+			continue
+		node.position = Iso.to_screen(Vector2(t))
+		sort_root.add_child(node)
+		used.append(t)
+	for t in prop_plan.get("solid", []):
+		base_solid[t] = true
+	return used
+
+
+## Four grass colours of the terrain under a tile (for tufts at prop bases).
+func _grass_colors(t: Vector2i) -> PackedColorArray:
+	var out := PackedColorArray()
+	var kind := str(DB.tile(str(grid[t.y][t.x])).get("terrain", ""))
+	var kd: Dictionary = DB.terrain.get("kinds", {}).get(kind, {})
+	if str(kd.get("type", "")) != "grass":
+		return out
+	var pal: Array = kd.get("palette", [])
+	for i in [1, 2, 3, 4]:
+		if i < pal.size():
+			out.append(Color(str(pal[i])))
+	return out
+
+
 ## Pre-rendered building sprites (data/buildings.json) replace the placeholder
 ## blocks of their footprint. Returns the covered tiles.
 func _spawn_buildings() -> Dictionary:
@@ -887,6 +967,7 @@ func _draw_sign(font: Font, text: String, p: Vector2) -> void:
 func _update_tint() -> void:
 	if map_def.get("indoor", false):
 		tint.color = Color.WHITE
+		RenderingServer.global_shader_parameter_set("night_amount", 0.0)
 		return
 	var base := Color(str(map_def.get("tint", "#ffffff"))) if not restored else Color.WHITE
 	var hr := Game.hour
@@ -900,11 +981,17 @@ func _update_tint() -> void:
 	elif hr < 7:
 		c = night.lerp(Color.WHITE, (hr - 5) / 2.0)
 	tint.color = c * base
-	var night_f := clampf((0.92 - tint.color.get_luminance()) / 0.3, 0.0, 1.0)
+	# Clouds darken the day; lightning flashes it white.
+	tint.color = tint.color * Weather.darkness()
+	tint.color = tint.color.lerp(Color(1.35, 1.38, 1.5), Weather.flash * 0.6)
+	tint.color.a = 1.0
+	var night_f := clampf((0.92 - (c * base).get_luminance()) / 0.3, 0.0, 1.0)
 	var comp := Vector3(1.0 / maxf(tint.color.r, 0.2), 1.0 / maxf(tint.color.g, 0.2), 1.0 / maxf(tint.color.b, 0.2))
 	for m in building_mats:
 		(m as ShaderMaterial).set_shader_parameter("night", night_f)
 		(m as ShaderMaterial).set_shader_parameter("tint_comp", comp)
+	RenderingServer.global_shader_parameter_set("night_amount", night_f)
+	RenderingServer.global_shader_parameter_set("night_tint_comp", comp)
 
 
 # --- Drawing ----------------------------------------------------------------------------

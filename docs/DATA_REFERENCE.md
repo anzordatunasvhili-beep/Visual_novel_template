@@ -63,6 +63,24 @@ The look is seeded per map from its id. Set `"terrain_seed"` in a map to reroll 
 Hovering a building makes its real entrance (`door_mask`, rendered by the generator) glow with a pulsing rim, and shows the building's name as a sign above the door. The name is taken from the map label inside the footprint; building labels only appear on hover. Clicking a building walks to its door. A building between the camera and the player turns see-through. The old placeholder door markers are hidden on buildings, and footprints have gravel underneath.
 `building_styles.json` holds one style per `bld_*` tile: `storeys`, `ground` (`shop` = shop front plus tall ground floor, `house` = windows and a door), `dormers` (chance), `ledge`, `upper` (weighted module mix: `window_plain`, `window_balcony`, `window_arch`, `balcony_door`, `blank`), `palette {wall_ground, wall_upper, trim, stone, roof, glass, iron, accent}` and optional `palette_variants`. Every building gets its own seed, so the module mix, dormers, lit windows and a small colour jitter (`jitter {hue, sat, val}`) differ between buildings of the same type.
 
+### `weather.json`
+The `Weather` autoload runs it. Every in-game hour the weather keeps its kind with `persistence` chance, otherwise it picks a new one by `weights`. `kinds {id: {name, icon, rain, snowfall, wind, dark, lightning [min, max] s, cold}}` sets how heavy each kind is and how much it darkens the day. `rates` set how fast intensities blend and how fast the ground gets wet and dries, how fast snow builds up and melts, and how fast ice freezes and thaws.
+All values reach the shaders as global uniforms (`[shader_globals]` in project.godot):
+* Terrain: wet ground darkens, puddles form with rain rings, snow spreads as noise patches that grow and join, buries grass blades and flowers and sparkles, and ponds freeze from the shore inward.
+* Buildings: snow settles on up-facing surfaces (the `data` mask) and walls darken in the wet.
+* Trees: snow settles on top surfaces and they sway harder in wind.
+* Screen overlay: rain, snow, leaves and lightning.
+The effect `"weather": "<kind>"` sets the weather from scenes and quests. F6 cycles it.
+
+### `vegetation.json` and `props.json` (generated)
+Tiles with `"prop": "tree" | "fruit_tree" | "dead_tree"` get a pre-rendered tree from `props.json`, which `tools/blender/build_props.py` generates.
+* **Seeded per tile:** species and rotation (never the same as a neighbour), mirroring, `scale`, an offset up to `jitter` tiles, and a canopy colour from `canopy`.
+* **Fruit trees:** use the `canopy.fruit` palette, with `fruit_colors` dots.
+* **Dead trees:** bare trunks.
+* **Scattered trees:** `scatter` adds trees in open meadows, only where all 8 neighbours are free grass.
+* **Street lamps:** `lamps` places them beside `road_tiles` with the lantern over the road, at most `max`, `spacing` tiles apart. At night they light the ground in banded pools of `radius` tiles.
+* **Ground contact:** trees cast soft shadows, and grass tufts grow over trunk and lamp bases.
+
 ### `models.json`
 `race, fit (group used by items' "fits"), slots [...], portrait {width, height, head, ears, hair}, token_radius`
 

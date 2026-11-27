@@ -92,6 +92,7 @@ func _ready() -> void:
 
 	Events.time_changed.connect(func(_d, _h, _m): _refresh())
 	Events.money_changed.connect(func(_m): _refresh())
+	Events.weather_changed.connect(func(_k): _refresh())
 	Events.stats_changed.connect(_refresh)
 	Events.map_changed.connect(func(_id): _refresh())
 	Events.quest_updated.connect(func(_id): _refresh())
@@ -106,7 +107,7 @@ func _emit_menu(m: String) -> void:
 func _refresh() -> void:
 	if not Game.started:
 		return
-	_time.text = "Day %d  %02d:%02d  %s" % [Game.day, Game.hour, Game.minute, Game.time_of_day()]
+	_time.text = "Day %d  %02d:%02d  %s  %s" % [Game.day, Game.hour, Game.minute, Game.time_of_day(), Weather.display_name()]
 	_place.text = str(DB.map(Game.current_map).get("name", Game.current_map))
 	_money.text = "%d coins" % Game.money
 	_stamina.max_value = Game.max_stamina()

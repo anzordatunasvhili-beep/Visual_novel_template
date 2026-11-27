@@ -23,6 +23,9 @@ static func make_strips(b: Dictionary) -> Array:
 	var lights := Assets.texture(str(b.get("lights", "")))
 	if lights != null:
 		mat.set_shader_parameter("lights_tex", lights)
+	var bdata := Assets.texture(str(b.get("data", "")))
+	if bdata != null:
+		mat.set_shader_parameter("data_tex", bdata)
 	var door := Assets.texture(str(b.get("door_mask", "")))
 	if door != null:
 		mat.set_shader_parameter("door_tex", door)

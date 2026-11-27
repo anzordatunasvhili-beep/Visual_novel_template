@@ -18,6 +18,7 @@ The prototype is a playable vertical slice. All art is placeholder, and every sy
 | R | Resonance Pulse (after Morwen's lesson) |
 | I / C / K / B / J | Bag / Wardrobe / Stats / Bonds / Quests |
 | F5 / F9 | quick save / load |
+| F6 | cycle the weather (testing) |
 | Space / click | advance dialogue, hit the beat in dances |
 | Esc | close a window / pause menu |
 

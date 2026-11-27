@@ -4,6 +4,10 @@
 // edges and a shadow band where the grass hangs over them. Ponds get rounded,
 // wobbly shores, a wet bank, depth, ripples, foam and sparkles. Around building
 // footprints the ground gets a gravel apron, contact shading and a cast shadow.
+// Weather (global uniforms from the Weather autoload): wet ground darkens and
+// grows puddles with rain rings; snow spreads in noise patches that grow and
+// join, buries blades and flowers, sparkles; ponds freeze from the shore in.
+// Trees cast soft shadows; street lamps pour banded warm light at night.
 //
 // Everything is computed per art pixel from the tile grid (tile_data), so it
 // is fully procedural: no textures, and a different seed gives a different
@@ -38,6 +42,20 @@ uniform float ao = 0.3;                        // contact shading at the foot of
 uniform vec2 shadow_dir = vec2(0.6, -1.0);     // where building shadows fall (tile space)
 uniform float shadow_len = 1.5;
 uniform float shadow = 0.28;
+uniform vec4 lamps[24];                          // x, y (tile space), radius, -
+uniform int lamp_count = 0;
+uniform vec3 lamp_color = vec3(1.0, 0.78, 0.44);
+uniform vec4 snow_pal[6];
+uniform vec4 ice_pal[6];
+uniform int puddle_slot = 0;                     // water kind used for puddle colours
+
+global uniform float weather_rain;
+global uniform float weather_wet;
+global uniform float weather_snow;
+global uniform float weather_freeze;
+global uniform float weather_wind;
+global uniform float night_amount;
+global uniform vec3 night_tint_comp;
 uniform vec4 flower_colors[4];
 
 varying vec2 local_pos;
@@ -247,7 +265,7 @@ vec2 art_to_tile(vec2 ap) {
 float wind_at(vec2 world) {
 	float wave = sin(TIME * wind_speed * 2.0 - (world.x * 0.011 + world.y * 0.023));
 	float gust = vnoise(world * gust_scale * 0.05 - vec2(TIME * wind_speed * 0.35, TIME * wind_speed * 0.12));
-	return (wave * 0.35 + (gust - 0.35) * 1.4) * wind_strength;
+	return (wave * 0.35 + (gust - 0.35) * 1.4) * wind_strength * (0.55 + weather_wind * 1.6);
 }
 
 // --- shading -------------------------------------------------------------------
@@ -278,13 +296,86 @@ vec4 pal(int k, int i) {
 	return palette[k * 6 + clamp(i, 0, 5)];
 }
 
+// --- weather helpers ---------------------------------------------------------------
+// Snow lies where a slow noise field is below the cover amount, so it starts as
+// scattered patches that grow and join. Roads (dirt) hold a bit less.
+float snow_field(vec2 t) {
+	return fbm(ROT * t * 0.32 + 100.0) * 0.75 + vnoise(t * 1.7 + 40.0) * 0.25;
+}
+float snow_cover(vec2 t, int k) {
+	float cover = weather_snow * 1.2 - 0.1 - (ktype(k) == 2 ? 0.12 : 0.0);
+	return cover - snow_field(t);              // > 0: covered (value = depth into the patch)
+}
+
+// Expanding rain rings (ellipses on the iso ground), in art pixels.
+float rain_ring(vec2 ap) {
+	vec2 cell = floor(ap / 9.0);
+	float h = hash12(cell + 61.0);
+	if (h > weather_rain) {
+		return 0.0;
+	}
+	vec2 c = (cell + vec2(hash12(cell + 2.0), hash12(cell + 5.0))) * 9.0;
+	float ph = fract(TIME * 1.1 + h * 7.0);
+	float d = length((ap - c) * vec2(1.0, 2.0));
+	return (abs(d - ph * 6.0) < 0.75 && ph < 0.8) ? 1.0 : 0.0;
+}
+
+bool tree_at(ivec2 c) {
+	return (flags_at(c) & 16) != 0;
+}
+vec2 tree_jitter(ivec2 c) {
+	int bj = int(texelFetch(tile_data, c, 0).b * 255.0 + 0.5);
+	return (vec2(float(bj % 16), float(bj / 16)) / 15.0 - 0.5) * 0.6;
+}
+// Soft shadow blob cast by a tree, plus a dark ring around the trunk.
+float tree_shade(vec2 t) {
+	if ((flags_at(cell_of(t)) & 32) == 0) {
+		return 0.0;
+	}
+	float s = 0.0;
+	vec2 sd = normalize(shadow_dir);
+	vec2 tc = t - sd * 0.45;
+	for (int n = 0; n < 4; n++) {
+		ivec2 c = ivec2(floor(tc)) + ivec2(n % 2, n / 2);
+		if (tree_at(c)) {
+			vec2 ctr = vec2(c) + tree_jitter(c);
+			float r = 0.42 + (vnoise(t * 3.0 + 3.0) - 0.5) * 0.12;
+			if (length(tc - ctr) < r) {
+				s = max(s, shadow * 0.85);
+			}
+			if (length(t - ctr) < 0.16) {
+				s = max(s, ao);
+			}
+		}
+	}
+	return s;
+}
+
+float luma_of(vec3 c) {
+	return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+float lamp_light(vec2 t) {
+	float l = 0.0;
+	for (int i = 0; i < 24; i++) {
+		if (i >= lamp_count) {
+			break;
+		}
+		float d = length(t - lamps[i].xy) / lamps[i].z;
+		l += pow(clamp(1.0 - d, 0.0, 1.0), 1.6);
+	}
+	return min(l, 1.2);
+}
+
 void fragment() {
 	vec2 ap = floor(local_pos / pixel_size);
 	vec2 t = art_to_tile(ap);
 	vec2 world = (ap + 0.5) * pixel_size;
 	int k = kind_at(t);
 	vec4 col = vec4(0.0);
-	float bs = building_shade(t);
+	float bs = max(building_shade(t), tree_shade(t));
+	float scov = (k > 0 && weather_snow > 0.01) ? snow_cover(t, k) : -1.0;
+	bool snowy = scov > 0.0;
 
 	if (k > 0) {
 		if (ktype(k) == 3) {
@@ -307,11 +398,27 @@ void fragment() {
 			if (hash12(ap * 0.91 + floor(TIME * 2.5)) < 0.004) {
 				idx = 5;
 			}
+			if (rain_ring(ap) > 0.5) {
+				idx = min(idx + 2, 5);
+			}
 			col = pal(k, idx);
+			// Ice grows from the shore inward as it gets cold.
+			float inland = (wf - 0.5) * 2.2 + (vnoise(t * 2.1 + 8.0) - 0.5) * 0.25;
+			if (inland < weather_freeze * 1.6 - 0.1) {
+				float iv = 0.62 + (fbm(t * 1.3 + 4.0) - 0.5) * 0.5 - bs;
+				int ii = band(iv, ap, 5);
+				if (abs(vnoise(ROT * t * 2.6 + 19.0) - 0.5) < 0.018) {
+					ii = max(ii - 2, 0);           // cracks
+				}
+				col = ice_pal[clamp(ii, 0, 5)];
+				if (snowy) {
+					col = snow_pal[clamp(band(0.7 - bs, ap, 5), 2, 5)];
+				}
+			}
 		} else if (ktype(k) == 2) {
 			// Dirt: soft variation, pebbles, and shadow under overhanging grass.
 			float n = fbm(t * 0.9 + 11.0);
-			float v = 0.52 + (n - 0.5) * 0.55 - bs;
+			float v = 0.52 + (n - 0.5) * 0.55 - bs - weather_wet * 0.14;
 			vec2 ld = normalize(light_dir);
 			int near = kind_at(t + ld * 0.16);
 			int far = kind_at(t + ld * 0.34);
@@ -330,12 +437,53 @@ void fragment() {
 			}
 			col = pal(k, band(v, ap, 5));
 		} else {
-			col = pal(k, band(grass_value(t, world) - bs, ap, 4));
+			col = pal(k, band(grass_value(t, world) - bs - weather_wet * 0.07, ap, 4));
+		}
+		// Puddles: on roads and in hollows of the meadow, after rain.
+		if (ktype(k) != 3 && weather_wet > 0.02 && puddle_slot > 0) {
+			float pf = fbm(ROT * t * 0.8 + 77.0) * 0.7 + vnoise(t * 2.6 + 3.0) * 0.3;
+			float need = 1.0 - weather_wet * (ktype(k) == 2 ? 0.3 : 0.15);
+			if (pf > need) {
+				int pi = pf < need + 0.025 ? 4 : 2 + int(hash12(floor(ap / 3.0)) < 0.15);
+				if (rain_ring(ap) > 0.5) {
+					pi = 5;
+				}
+				col = pal(puddle_slot, pi);
+				if (weather_freeze > 0.5) {
+					col = ice_pal[clamp(pi + 1, 0, 5)];
+				}
+			}
+		}
+		// Snow on land.
+		if (ktype(k) != 3) {
+			if (snowy) {
+				float sv = 0.62 + (fbm(t * 1.1 + 9.0) - 0.5) * 0.5 - bs;
+				int si = band(sv, ap, 5);
+				if (scov < 0.035) {
+					si = max(si - 1, 1);          // soft blue edge of a patch
+				}
+				if (hash12(ap * 1.7 + floor(TIME * 1.5)) < 0.006) {
+					si = 5;                        // sparkle
+				}
+				col = snow_pal[clamp(si, 1, 5)];
+			} else if (weather_snow > 0.01 && hash12(ap * 1.31 + 4.0) < weather_snow * 0.1) {
+				col = snow_pal[4];                 // first flakes settling
+			}
+		}
+	}
+
+	// Snow also covers non-terrain ground (cobbles, platforms), not buildings.
+	if (k == 0 && weather_snow > 0.01 && in_map(cell_of(t)) && (flags_at(cell_of(t)) & 1) == 0) {
+		float cv = weather_snow * 1.2 - 0.22 - snow_field(t);
+		if (cv > 0.0) {
+			int si = band(0.62 + (fbm(t * 1.1 + 9.0) - 0.5) * 0.5 - bs, ap, 5);
+			col = snow_pal[clamp(cv < 0.035 ? si - 1 : si, 1, 5)];
+			snowy = true;
 		}
 	}
 
 	// Flowers: small plus shapes on flowery grass.
-	if (max_flowers > 0.0) {
+	if (max_flowers > 0.0 && !snowy) {
 		for (int i = 0; i < 5; i++) {
 			vec2 o = i == 0 ? vec2(0.0) : (i == 1 ? vec2(1.0, 0.0) : (i == 2 ? vec2(-1.0, 0.0) : (i == 3 ? vec2(0.0, 1.0) : vec2(0.0, -1.0))));
 			vec2 c = ap + o;
@@ -373,6 +521,9 @@ void fragment() {
 			if (ktype(rk) != 1) {
 				continue;
 			}
+			if (weather_snow > 0.01 && snow_cover(rt, rk) > -0.02) {
+				continue;                          // buried in snow
+			}
 			float dens = kind_a[rk].y * (0.35 + 1.3 * vnoise(rt * 1.3 + 77.0));
 			if (hr >= dens) {
 				continue;
@@ -408,5 +559,12 @@ void fragment() {
 		col = pal(hit_kind, shade);
 	}
 
+	// Street lamps: banded pools of warm light at night.
+	if (col.a > 0.0 && lamp_count > 0 && night_amount > 0.01) {
+		float L = lamp_light(t) * night_amount;
+		float Lq = clamp(floor(L * 3.0 + bayer4(ap) * 0.9 - 0.2) / 3.0, 0.0, 1.0);
+		vec3 lit = (col.rgb * 0.6 + vec3(luma_of(col.rgb)) * 0.4) * lamp_color * 2.3 * night_tint_comp + lamp_color * 0.08;
+		col.rgb = mix(col.rgb, lit, Lq * 0.85);
+	}
 	COLOR = col;
 }

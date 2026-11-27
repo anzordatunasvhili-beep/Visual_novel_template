@@ -42,6 +42,13 @@ blender -b --disable-autoexec "<path>/IsometricTemp2_aligned.blend" --python too
 ```
 The .blend is the building kit aligned to the 0.816 iso cube (one module = one tile). `tools/blender/align_building_kit.py` produced it. Renders are made at 256 px per tile and downsampled to 64 px with a hard alpha edge. Before shipping, check the licence of the source kit (`wip-grachtenhuis-modular-asset-kit`).
 
+## Trees and street lamps (pre-rendered from Blender)
+`props/tree_*.png`, `props/dead_*.png`, `props/lamp_x.png` and `props/lamp_y.png` are generated together with their `_data.png` images (R = canopy, G = up-facing surfaces, B = lantern glass):
+```
+blender -b --disable-autoexec "<path>/IsometricTemp3.blend" --python tools/blender/build_props.py -- <project dir>
+```
+Canopies are rendered light grey so each tree can be tinted in the game. The renders use the same camera and 64 px tile scale as the buildings.
+
 ## Video
 Godot plays **Ogg Theora (`.ogv`)** natively and loops it. GIFs are not supported by Godot. Convert them, for example with `ffmpeg -i move.gif -q:v 7 move.ogv`, or use a `.png` still.
 

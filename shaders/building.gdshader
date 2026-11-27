@@ -11,6 +11,9 @@ shader_type canvas_item;
 
 uniform sampler2D lights_tex : hint_default_black, filter_nearest;
 uniform sampler2D door_tex : hint_default_black, filter_nearest;
+uniform sampler2D data_tex : hint_default_black, filter_nearest;   // G = faces pointing up (snow)
+global uniform float weather_snow;
+global uniform float weather_wet;
 uniform float hover = 0.0;
 uniform vec3 lamp_warm : source_color = vec3(1.0, 0.78, 0.38);
 uniform vec3 lamp_hot : source_color = vec3(1.0, 0.95, 0.74);
@@ -97,6 +100,12 @@ void fragment() {
 			: mix(base_b.y, base_r.y, clamp((UV.x - base_b.x) / max(base_r.x - base_b.x, 1e-5), 0.0, 1.0));
 		float above = (by - UV.y) / px.y;
 		col *= 1.0 - base_shade * (1.0 - smoothstep(0.0, base_px, above)) * step(-2.0, above);
+		// Snow settles on roofs, ledges and sills in growing patches; rain darkens walls.
+		float up = texture(data_tex, UV).g;
+		vec2 sp = floor(UV / px);
+		float pn = fract(sin(dot(floor(sp / 6.0), vec2(12.9898, 78.233))) * 43758.5453);
+		float sn = up * smoothstep(0.15, 0.5, weather_snow + (pn - 0.5) * 0.3);
+		col = mix(col * (1.0 - weather_wet * 0.1), mix(vec3(0.72, 0.8, 0.93), vec3(1.0), smoothstep(0.3, 0.85, l)), sn);
 		// Gentle saturation boost, then posterize with ordered dither.
 		col = mix(vec3(luma(col)), col, saturation);
 		float d = (bayer4(floor(UV / px)) - 0.5) * dither;

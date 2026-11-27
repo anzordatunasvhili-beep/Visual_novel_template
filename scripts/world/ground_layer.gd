@@ -23,11 +23,11 @@ func _ready() -> void:
 	add_child(overlays)
 
 
-func setup(g: Array, width: int, height: int, seed_value := 0) -> void:
+func setup(g: Array, width: int, height: int, seed_value := 0, plan: Dictionary = {}) -> void:
 	grid = g
 	w = width
 	h = height
-	terrain.setup(grid, w, h, seed_value)
+	terrain.setup(grid, w, h, seed_value, plan)
 	queue_redraw()
 	overlays.queue_redraw()
 

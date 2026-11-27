@@ -23,6 +23,7 @@ DB="*res://scripts/autoload/db.gd"
 Assets="*res://scripts/autoload/assets.gd"
 Rules="*res://scripts/autoload/rules.gd"
 Game="*res://scripts/autoload/game.gd"
+Weather="*res://scripts/autoload/weather.gd"
 
 [display]
 
@@ -39,3 +40,42 @@ window/stretch/aspect="expand"
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+
+[shader_globals]
+
+weather_rain={
+"type": "float",
+"value": 0.0
+}
+weather_snowfall={
+"type": "float",
+"value": 0.0
+}
+weather_wind={
+"type": "float",
+"value": 0.15
+}
+weather_wet={
+"type": "float",
+"value": 0.0
+}
+weather_snow={
+"type": "float",
+"value": 0.0
+}
+weather_freeze={
+"type": "float",
+"value": 0.0
+}
+weather_flash={
+"type": "float",
+"value": 0.0
+}
+night_amount={
+"type": "float",
+"value": 0.0
+}
+night_tint_comp={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}

@@ -28,6 +28,7 @@ var title_screen: Control
 var scene_stack: Array = []
 var queue: Array = []
 var _was_exploring := true
+var weather_fx: ColorRect
 
 
 func _ready() -> void:
@@ -39,6 +40,17 @@ func _ready() -> void:
 	world.visible = false
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 
+	# Weather overlay (rain, snow, leaves, lightning) between the world and the UI.
+	var wl := CanvasLayer.new()
+	wl.layer = 5
+	add_child(wl)
+	weather_fx = ColorRect.new()
+	weather_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	weather_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wmat := ShaderMaterial.new()
+	wmat.shader = preload("res://shaders/weather_fx.gdshader")
+	weather_fx.material = wmat
+	wl.add_child(weather_fx)
 	ui_root = _layer_root(10)
 	scene_root = _layer_root(20)
 	var hud_root := _layer_root(30)
@@ -83,6 +95,9 @@ func _process(_delta: float) -> void:
 	var modal := ui_root.get_child_count() > 0
 	var playing := Game.started and title_screen == null
 	world.visible = playing and not in_scene
+	weather_fx.visible = world.visible and not DB.map(Game.current_map).get("indoor", false)
+	if weather_fx.visible:
+		(weather_fx.material as ShaderMaterial).set_shader_parameter("cam", world.camera.position)
 	var run_world := playing and not in_scene and not modal
 	world.process_mode = Node.PROCESS_MODE_INHERIT if run_world else Node.PROCESS_MODE_DISABLED
 	hud.visible = playing

@@ -1,0 +1,19 @@
+{
+  "_doc": "Weather system (scripts/autoload/weather.gd). Every in-game hour the weather may change: it stays with 'persistence' chance, otherwise a new kind is drawn by weight. Intensities blend smoothly; ground effects (wet, snow cover, ice) build up and fade over real seconds at these rates. F6 cycles the weather for testing.",
+  "start": "clear",
+  "persistence": 0.65,
+  "weights": {"clear": 46, "wind": 14, "rain": 20, "storm": 8, "snow": 12},
+  "kinds": {
+    "clear": {"name": "Clear", "icon": "☀", "rain": 0.0, "snowfall": 0.0, "wind": 0.15, "dark": 0.0},
+    "wind":  {"name": "Windy", "icon": "〰", "rain": 0.0, "snowfall": 0.0, "wind": 1.0, "dark": 0.03},
+    "rain":  {"name": "Rain", "icon": "☂", "rain": 0.65, "snowfall": 0.0, "wind": 0.35, "dark": 0.14},
+    "storm": {"name": "Thunderstorm", "icon": "⚡", "rain": 1.0, "snowfall": 0.0, "wind": 0.9, "dark": 0.26, "lightning": [3.0, 11.0]},
+    "snow":  {"name": "Snow", "icon": "❄", "rain": 0.0, "snowfall": 0.8, "wind": 0.25, "dark": 0.08, "cold": true}
+  },
+  "rates": {
+    "blend": 0.35,
+    "wet_rise": 0.06, "dry": 0.012,
+    "snow_rise": 0.018, "melt": 0.01,
+    "freeze": 0.03, "thaw": 0.02
+  }
+}

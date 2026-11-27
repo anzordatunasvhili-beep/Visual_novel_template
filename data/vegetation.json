@@ -1,0 +1,12 @@
+{
+  "_doc": "Trees and street lamps (scripts/world/props.gd). Tree tiles in maps (tiles.json 'prop') get a seeded tree from data/props.json: species and rotation, mirroring, size, small offset and canopy colour all vary, and neighbours never repeat. Extra trees are scattered in open meadows. Lamps are placed along roads.",
+  "canopy": {
+    "default": [["#5f9e45", 6], ["#4f8a3c", 6], ["#78b04a", 5], ["#3f7a46", 4], ["#8cbf54", 3], ["#d9a33a", 1], ["#c8642f", 1], ["#e2a0b8", 1], ["#9d6bc0", 0.5]],
+    "fruit": [["#5f9e45", 3], ["#4f8a3c", 3], ["#78b04a", 2]]
+  },
+  "fruit_colors": ["#d8423a", "#f0a030"],
+  "scale": [0.82, 1.12],
+  "jitter": 0.22,
+  "scatter": {"density": 0.05, "tiles": ["grass", "flowers"], "keep_clear": 1},
+  "lamps": {"max": 24, "spacing": 6, "road_tiles": ["path"], "radius": 2.6, "color": "#ffc870"}
+}

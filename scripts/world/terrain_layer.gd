@@ -29,7 +29,8 @@ static func tile_kind(tid: String) -> String:
 	return kind
 
 
-func setup(grid: Array, w: int, h: int, seed_value: int) -> void:
+## plan: from props.gd (trees for shadows, lamps for light pools), may be empty.
+func setup(grid: Array, w: int, h: int, seed_value: int, plan: Dictionary = {}) -> void:
 	var data: Dictionary = DB.terrain
 	var kinds: Dictionary = data.get("kinds", {})
 	kind_slots.clear()
@@ -95,6 +96,16 @@ func setup(grid: Array, w: int, h: int, seed_value: int) -> void:
 		for dy in range(-2, 3):
 			for dx in range(-2, 3):
 				_flag(flags, c.x + dx, c.y + dy, w, h, 2)
+	# Trees: flag 16 on the tile (+32 around it) and the trunk offset in B.
+	var jit := {}
+	for tr in plan.get("trees", []):
+		var tt: Vector2i = tr["tile"]
+		_flag(flags, tt.x, tt.y, w, h, 16)
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				_flag(flags, tt.x + dx, tt.y + dy, w, h, 32)
+		var o: Vector2 = tr["offset"]
+		jit[tt] = int(clampf(round((o.x / 0.6 + 0.5) * 15.0), 0, 15)) + 16 * int(clampf(round((o.y / 0.6 + 0.5) * 15.0), 0, 15))
 	for c: Vector2i in water_cells:
 		for dy in range(-1, 2):
 			for dx in range(-1, 2):
@@ -105,7 +116,7 @@ func setup(grid: Array, w: int, h: int, seed_value: int) -> void:
 		for x in w:
 			if int(slots[y][x]) > 0:
 				any = true
-			img.set_pixel(x, y, Color8(int(slots[y][x]), int(flags[y][x]), 0, 255))
+			img.set_pixel(x, y, Color8(int(slots[y][x]), int(flags[y][x]), int(jit.get(Vector2i(x, y), 119)), 255))
 	visible = any
 
 	var mat := ShaderMaterial.new()
@@ -136,6 +147,36 @@ func setup(grid: Array, w: int, h: int, seed_value: int) -> void:
 	mat.set_shader_parameter("shadow_dir", Vector2(float(sd[0]), float(sd[1])))
 	mat.set_shader_parameter("shadow_len", float(bdata.get("shadow_length", 1.5)))
 	mat.set_shader_parameter("shadow", float(bdata.get("shadow", 0.28)))
+	# Weather palettes and street lamps.
+	var wcol: Dictionary = data.get("weather", {})
+	var snow_pal := PackedColorArray()
+	for hx in wcol.get("snow", ["#5a6a8c", "#7d8fb0", "#a3b4cf", "#c8d5e6", "#e6eef7", "#ffffff"]):
+		snow_pal.append(Color(str(hx)))
+	var ice_pal := PackedColorArray()
+	for hx in wcol.get("ice", ["#6f93ab", "#8fb3c9", "#a9c8da", "#c4dce8", "#dcebf2", "#f4fbff"]):
+		ice_pal.append(Color(str(hx)))
+	mat.set_shader_parameter("snow_pal", snow_pal)
+	mat.set_shader_parameter("ice_pal", ice_pal)
+	var puddle := 0
+	for kid in kind_slots:
+		if str(kinds[kid].get("type", "")) == "water":
+			puddle = kind_slots[kid]
+			break
+	mat.set_shader_parameter("puddle_slot", puddle)
+	var lamps := PackedVector4Array()
+	lamps.resize(24)
+	var lcfg: Dictionary = DB.vegetation.get("lamps", {})
+	var n := 0
+	for l in plan.get("lamps", []):
+		if n >= 24:
+			break
+		var lp: Vector2 = l["light"]
+		lamps[n] = Vector4(lp.x, lp.y, float(lcfg.get("radius", 2.6)), 0.0)
+		n += 1
+	mat.set_shader_parameter("lamps", lamps)
+	mat.set_shader_parameter("lamp_count", n)
+	var lc := Color(str(lcfg.get("color", "#ffc870")))
+	mat.set_shader_parameter("lamp_color", Vector3(lc.r, lc.g, lc.b))
 	mat.set_shader_parameter("palette", palette)
 	mat.set_shader_parameter("kind_a", ka)
 	mat.set_shader_parameter("kind_b", kb)
