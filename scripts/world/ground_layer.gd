@@ -40,9 +40,10 @@ func _draw() -> void:
 				continue   # painted by the terrain shader
 			var def: Dictionary = DB.tile(tid)
 			var center := Iso.to_screen(Vector2(x, y))
-			var tex := Assets.texture(str(def.get("texture", "")))
+			var tex := Assets.texture(DB.tile_texture(tid, Vector2i(x, y)))
 			if tex != null and not def.has("height"):
 				draw_texture(tex, center - Vector2(tex.get_width() * 0.5, tex.get_height() - Iso.TILE_H * 0.5))
+				_wall_ao(x, y, center)
 				continue
 			var c := Color(str(def.get("color", "#ff00ff")))
 			var n := float(((x * 73856093) ^ (y * 19349663)) & 255) / 255.0
@@ -54,6 +55,24 @@ func _draw() -> void:
 			draw_polyline(closed, c.darkened(0.12), 1.0)
 			if not def.has("overlay"):
 				_draw_detail(self, str(def.get("shape", "flat")), center, c, x, y)
+
+
+## Soft shadow on floor tiles where they meet a wall behind them (x-1 / y-1),
+## in two dithered bands so it stays pixel-art.
+func _wall_ao(x: int, y: int, center: Vector2) -> void:
+	var hw := Iso.TILE_W * 0.5
+	var hh := Iso.TILE_H * 0.5
+	var top := center + Vector2(0, -hh)
+	var left := center + Vector2(-hw, 0)
+	var right := center + Vector2(hw, 0)
+	for side in [[Vector2i(x - 1, y), left], [Vector2i(x, y - 1), right]]:
+		var n: Vector2i = side[0]
+		if n.x < 0 or n.y < 0 or not DB.tile(str(grid[n.y][n.x])).has("height"):
+			continue
+		var corner: Vector2 = side[1]
+		for band in [[0.42, 0.13], [0.2, 0.17]]:
+			var k: float = band[0]
+			draw_colored_polygon(PackedVector2Array([corner, top, top.lerp(center, k), corner.lerp(center, k)]), Color(0.05, 0.03, 0.08, band[1]))
 
 
 ## Overlay art runs along the tile X axis (down-right on screen). Runs along the

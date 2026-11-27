@@ -21,6 +21,19 @@ The game currently runs entirely on placeholders. Every asset path in the data p
 * Clothing that fits several models should use `portrait_layers` with one image per model.
 * Portraits are bottom-centered and scaled to fit their slot, so the dialogue layout stays the same when art is added.
 
+## Portrait expression sheets
+`characters/source/*_sheet.png` are 2×2 expression sheets on a transparent background. `tools/blender/split_portraits.py` cuts each sheet into separate faces on one shared canvas. Every face is bottom-centred, so switching faces never makes the character jump, and slivers of neighbouring cells are removed. List the names in reading order; `portrait` is the default face:
+```
+blender -b --disable-autoexec --python tools/blender/split_portraits.py -- sheet <abs sheet.png> <abs out dir> portrait annoyed pensive shout
+```
+* Morwen: `portrait`, `annoyed`, `pensive`, `shout`.
+* Theo, the player: `portrait`, `stern`, `sad`, `smug`.
+
+The script's `evening` mode makes a dusk-graded copy of a background with violet shadows, a sunset sky and lamps that keep their glow. `backgrounds/station_evening.png` was made from `backgrounds/station.png`:
+```
+blender -b --disable-autoexec --python tools/blender/split_portraits.py -- evening <abs src.png> <abs out.png>
+```
+
 ## Converting isometric renders into tiles
 `tools/iso_strip_to_tile.gd` converts a 2:1 isometric render of a repeating strip on a transparent background, such as a length of track rising to the right, into a seamless tile. It finds the strip's corners and repeat period, fits a whole number of repeats into one tile, and can mirror the result.
 ```
@@ -48,6 +61,18 @@ The .blend is the building kit aligned to the 0.816 iso cube (one module = one t
 blender -b --disable-autoexec "<path>/IsometricTemp3.blend" --python tools/blender/build_props.py -- <project dir>
 ```
 Canopies are rendered light grey so each tree can be tinted in the game. The renders use the same camera and 64 px tile scale as the buildings.
+
+## Interiors: furniture, doors, floors and walls (pre-rendered from Blender)
+`interior/*.png` and `data/interiors.json` are generated from the furniture pack and the castle dungeon kit in IsometricTemp3.blend:
+```
+blender -b --disable-autoexec "<path>/IsometricTemp3.blend" --python tools/blender/build_interiors.py -- <project dir> "<path>/stylized-medieval-castle-room/textures" "<path>/Models/Texture/Cartoon Color.png"
+```
+* **Texture fixes:** `tools/blender/interior_textures.py` repairs the kits' texture links before rendering. The dungeon materials get their `dungeon_UV_<material>_BaseColor` maps, and the furniture materials that pointed at a missing .psd use the pack palette. The fixed scene is also saved as `IsometricTemp3_textured.blend`.
+* **Cel shading:** materials are cel-shaded (texture × 3-band toon ramp; candles and potions keep their glow). Purple palette parts are recoloured to wood or iron.
+* **Tile fit:** furniture is shrunk to fit one tile.
+* **Floors** are exact 64×32 diamonds with several variants. **Walls** are one-tile blocks with panel variants (plaster with wood trim, or dungeon stone with arched niches).
+
+Before shipping, check the licences of both kits.
 
 ## Video
 Godot plays **Ogg Theora (`.ogv`)** natively and loops it. GIFs are not supported by Godot. Convert them, for example with `ffmpeg -i move.gif -q:v 7 move.ogv`, or use a `.png` still.

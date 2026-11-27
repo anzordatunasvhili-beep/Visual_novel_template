@@ -11,6 +11,7 @@ var terrain: Dictionary = {}
 var buildings: Dictionary = {}   # map id -> [building sprite entries]
 var props: Dictionary = {}       # generated tree / lamp sprites (props.json)
 var vegetation: Dictionary = {}
+var interiors: Dictionary = {}   # generated furniture / floor / wall sprites (interiors.json)
 var weather: Dictionary = {}
 var models: Dictionary = {}
 var characters: Dictionary = {}
@@ -36,6 +37,7 @@ func reload() -> void:
 	terrain = _load_json("terrain.json")
 	props = _load_json("props.json") if FileAccess.file_exists(DATA_DIR + "props.json") else {}
 	vegetation = _load_json("vegetation.json")
+	interiors = _load_json("interiors.json") if FileAccess.file_exists(DATA_DIR + "interiors.json") else {}
 	weather = _load_json("weather.json")
 	buildings = _load_json("buildings.json") if FileAccess.file_exists(DATA_DIR + "buildings.json") else {}
 	models = _load_json("models.json")
@@ -77,6 +79,21 @@ func scene(id: String) -> Dictionary:
 
 func tile(id: String) -> Dictionary:
 	return tiles.get(id, {})
+
+
+## Image for a tile: its own "texture", or one variant of its generated set
+## ("interior": set id in interiors.json), picked per cell so it doesn't repeat.
+func tile_texture(id: String, cell := Vector2i.ZERO) -> String:
+	var def: Dictionary = tile(id)
+	if def.has("texture"):
+		return str(def["texture"])
+	var set_id := str(def.get("interior", ""))
+	if set_id == "":
+		return ""
+	var vs = interiors.get("tiles", {}).get(set_id, [])
+	if typeof(vs) != TYPE_ARRAY or vs.is_empty():
+		return ""
+	return str(vs[absi(hash(cell)) % vs.size()])
 
 func cfg(key: String, default_value = null):
 	return config.get(key, default_value)
@@ -200,6 +217,8 @@ func validate() -> Array:
 			var t := str(o.get("type", ""))
 			if (t == "door" or t == "exit") and not maps.has(str(o.get("target", ""))):
 				problems.append("map %s object %s targets unknown map %s" % [mid, o.get("id"), o.get("target")])
+			if o.has("furniture") and not interiors.is_empty() and not interiors.get("furniture", {}).has(str(o["furniture"])):
+				problems.append("map %s object %s uses unknown furniture %s" % [mid, o.get("id"), o["furniture"]])
 			if t == "shop" and not shops.has(str(o.get("shop", ""))):
 				problems.append("map %s object %s uses unknown shop %s" % [mid, o.get("id"), o.get("shop")])
 			if t == "job":
@@ -224,6 +243,10 @@ func validate() -> Array:
 				var who := str(s["say"])
 				if who != "narrator" and not characters.has(who):
 					problems.append("scene %s has unknown speaker %s" % [scid, who])
+			if s.has("face") and str(s["face"]) != "default":
+				var fid := str(s.get("show", s.get("say", s.get("who", ""))))
+				if not character(fid).get("expressions", {}).has(str(s["face"])):
+					problems.append("scene %s uses unknown expression %s for %s" % [scid, s["face"], fid])
 			if s.has("choice"):
 				for c in s["choice"]:
 					if c.has("goto") and not labels.has(c["goto"]):

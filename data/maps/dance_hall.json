@@ -9,9 +9,18 @@
     {"id": "dance_hall_first", "if": {"not_flag": "visited_dance_hall"}, "scene": "dance_hall_first"}
   ],
   "objects": [
-    {"id": "hall_exit", "type": "door", "x": 7, "y": 9, "target": "town", "tx": 11, "ty": 26, "label": "Exit to Willowmere"},
+    {"id": "hall_exit", "type": "door", "x": 7, "y": 9, "target": "town", "tx": 11, "ty": 26, "label": "Exit to Willowmere", "furniture": "door_x"},
     {"id": "hall_floor", "type": "dance_floor", "x": 6, "y": 5, "label": "Dance Floor"},
-    {"id": "hall_board", "type": "job", "x": 2, "y": 1, "label": "Lesson Board", "jobs": ["hall_practice", "hall_assist"]},
+    {"id": "hall_board", "type": "job", "x": 2, "y": 1, "label": "Lesson Board", "jobs": ["hall_practice", "hall_assist"], "furniture": "cabinet"},
+    {"id": "hall_chair1", "type": "decor", "x": 1, "y": 3, "furniture": "chair"},
+    {"id": "hall_chair2", "type": "decor", "x": 1, "y": 4, "furniture": "chair"},
+    {"id": "hall_chair3", "type": "decor", "x": 1, "y": 5, "furniture": "chair"},
+    {"id": "hall_chair4", "type": "decor", "x": 1, "y": 6, "furniture": "chair"},
+    {"id": "hall_chair5", "type": "decor", "x": 5, "y": 1, "furniture": "chair"},
+    {"id": "hall_chair6", "type": "decor", "x": 6, "y": 1, "furniture": "chair"},
+    {"id": "hall_chair7", "type": "decor", "x": 7, "y": 1, "furniture": "chair"},
+    {"id": "hall_table", "type": "decor", "x": 12, "y": 7, "furniture": "round_table"},
+    {"id": "hall_dresser", "type": "decor", "x": 12, "y": 1, "furniture": "dresser"},
     {"id": "resonance_stone", "type": "inspect", "x": 11, "y": 2, "label": "Resonance Stone",
       "text": "An old standing stone carved with notes. It is cold and silent.",
       "scenes": [

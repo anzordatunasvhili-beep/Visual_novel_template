@@ -1,8 +1,9 @@
 {
   "player": {
-    "name": "Theo", "race": "Human", "model": "human_m_young", "color": "#e0b070", "skin": "#efd2b4", "hair_color": "#6b4426",
-    "personality": "A quiet boy with a battered suitcase and a habit of tapping his foot to music nobody else hears.",
+    "name": "Theo", "race": "Human", "model": "human_m_young", "color": "#b9b4bd", "skin": "#e8cfc4", "hair_color": "#c4c0c4",
+    "personality": "A quiet young man with a battered suitcase and a habit of tapping his foot to music nobody else hears.",
     "portrait": "characters/theo/portrait.png", "iso_sprite": "characters/theo/iso.png",
+    "expressions": {"stern": "characters/theo/portrait_stern.png", "sad": "characters/theo/portrait_sad.png", "smug": "characters/theo/portrait_smug.png"}, "portrait_facing": "left", "portrait_bust": true,
     "inventory": {"bread": 2, "linen_shirt": 1},
     "equipped": {"upper": "worn_shirt", "lower": "patched_trousers", "shoes": "old_boots", "hat": "travel_cap"},
     "presets": {"Everyday": {"upper": "worn_shirt", "lower": "patched_trousers", "shoes": "old_boots", "hat": "travel_cap"}}
@@ -102,10 +103,11 @@
   },
 
   "morwen": {
-    "name": "Morwen", "race": "Human (Witch)", "title": "Proprietor of Morwen's Curios", "model": "human_f", "color": "#8e6bb8", "skin": "#e6d0c0", "hair_color": "#2b2236",
+    "name": "Morwen", "race": "Human (Witch)", "title": "Proprietor of Morwen's Curios", "model": "human_f", "color": "#4b4fb0", "skin": "#f0d6cc", "hair_color": "#2c318a",
     "personality": "Sharp-tongued, curious and transactional. Nothing is free — but she always pays her debts in kind.",
     "difficulty": "Medium",
     "portrait": "characters/morwen/portrait.png", "iso_sprite": "characters/morwen/iso.png",
+    "expressions": {"annoyed": "characters/morwen/portrait_annoyed.png", "pensive": "characters/morwen/portrait_pensive.png", "shout": "characters/morwen/portrait_shout.png"}, "portrait_facing": "left", "portrait_bust": true,
     "stats": {"magical_energy": 9, "control": 8, "resonance": 6},
     "relationship": {"start_love": 0, "start_obedience": 0, "love_gain": 0.8, "love_loss": 1.0, "obedience_gain": 0.7, "obedience_loss": 1.2},
     "inventory": {"starweave_cloak": 1},

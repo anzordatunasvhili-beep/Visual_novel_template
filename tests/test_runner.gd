@@ -36,6 +36,8 @@ func _ready() -> void:
 	test_terrain_and_roads()
 	await test_buildings()
 	test_weather()
+	await test_expressions()
+	await test_interiors()
 	await test_props()
 	await test_scenes()
 	await test_main_smoke()
@@ -204,6 +206,98 @@ func test_save_load() -> void:
 	check(Game.love("jax") >= 12, "relationships restored")
 	check(Game.inventory.count("moonpetal") == 3, "inventory restored")
 	check(Game.equipped("player")["upper"] == "linen_shirt", "clothing restored")
+
+
+func test_interiors() -> void:
+	print("interiors")
+	const MapObjectScript = preload("res://scripts/world/map_object.gd")
+	var furn: Dictionary = DB.interiors.get("furniture", {})
+	check(furn.size() >= 15, "furniture sprites generated (%d)" % furn.size())
+	var missing := []
+	for fid in furn:
+		for e in furn[fid]:
+			if Assets.texture(str(e["sprite"])) == null:
+				missing.append(e["sprite"])
+	check(missing.is_empty(), "every furniture sprite exists %s" % [missing])
+	for tid in ["wood_floor", "stone_floor", "dungeon_floor", "rune_floor", "wall", "wall_dark", "wall_low", "wall_dark_low"]:
+		check(Assets.texture(DB.tile_texture(tid, Vector2i(3, 4))) != null, "tile %s has interior art" % tid)
+	var floor_tex := Assets.texture(DB.tile_texture("wood_floor"))
+	check(floor_tex != null and floor_tex.get_width() == 64 and floor_tex.get_height() == 32, "floor tiles are exact 64x32 diamonds")
+	var seen := {}
+	for x in 8:
+		seen[DB.tile_texture("wall_dark", Vector2i(x, 0))] = true
+	check(seen.size() > 1, "walls vary along a row")
+	Game.new_game()
+	var w := World.new()
+	add_child(w)
+	w.load_map("magic_shop", Vector2i(4, 5))
+	var decor := 0
+	var door = null
+	for o in w.objects:
+		if o.obj_type() == "decor":
+			decor += 1
+			check(w.object_at(o.tile) == null and not w.is_walkable(o.tile), "decor blocks its tile but can't be used (%s)" % o.data["id"])
+		if o.obj_type() == "door":
+			door = o
+	check(decor >= 4, "witch's shop is furnished (%d pieces)" % decor)
+	check(door != null and door.material != null, "door uses the furniture shader")
+	if door != null:
+		check(is_equal_approx(float(door.material.get_shader_parameter("alpha")), MapObjectScript.DOOR_ALPHA), "door is half see-through")
+		door.highlighted = true
+		door._apply_hover()
+		check(float(door.material.get_shader_parameter("alpha")) == 1.0 and float(door.material.get_shader_parameter("hover")) == 1.0, "hovered door is solid and glows")
+	# Furniture never cuts anything off: every usable object can be reached
+	# from inside the entrance in every room.
+	var blocked := []
+	for mid in ["inn", "tavern", "bakery", "boutique", "dance_hall", "magic_shop"]:
+		var md: Dictionary = DB.maps[mid]
+		var start := Vector2i.ZERO
+		for o in md["objects"]:
+			if o["type"] == "door":
+				start = Vector2i(int(o["x"]), int(o["y"]) - 1)
+		w.load_map(mid, start)
+		for o in w.objects:
+			if not o.active or not o.interactive() or o.obj_type() == "door":
+				continue
+			var ok: bool = not o.is_solid() and not w.astar.get_id_path(start, o.tile).is_empty()
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+				if w.is_walkable(o.tile + d) and not w.astar.get_id_path(start, o.tile + d).is_empty():
+					ok = true
+			if not ok:
+				blocked.append(mid + "/" + str(o.data["id"]))
+	check(blocked.is_empty(), "furniture leaves every object reachable %s" % [blocked])
+	w.queue_free()
+	await get_tree().process_frame
+
+
+func test_expressions() -> void:
+	print("expressions")
+	const CharacterArt = preload("res://scripts/ui/character_art.gd")
+	var base := CharacterArt.portrait_texture("morwen")
+	check(base != null, "Morwen has a portrait")
+	var shout := CharacterArt.portrait_texture("morwen", "shout")
+	check(shout != null and shout != base, "expression picks its own image")
+	check(CharacterArt.portrait_texture("morwen", "nope") == base, "unknown expression falls back to the default")
+	check(CharacterArt.portrait_texture("player", "sad") != null, "main character has expressions")
+	check(Assets.texture("backgrounds/station.png") != null and Assets.texture("backgrounds/station_evening.png") != null, "station backgrounds present")
+	var vn := VNScene.new()
+	vn.setup({"id": "dynamic", "steps": [
+		{"show": "player", "at": "left"}, {"show": "morwen", "at": "right", "face": "annoyed"},
+		{"say": "morwen", "face": "shout", "text": "a"},
+		{"say": "player", "face": "sad", "text": "b"},
+		{"say": "morwen", "face": "default", "text": "c"},
+	]})
+	add_child(vn)
+	var left: Control = vn._portraits["left"]
+	var right: Control = vn._portraits["right"]
+	check(right.expression == "shout", "say step sets the speaker's face (%s)" % right.expression)
+	vn._run()
+	check(left.expression == "sad" and right.expression == "shout", "faces stay until changed")
+	vn._run()
+	check(right.expression == "", "\"default\" returns to the default portrait")
+	check(left.face_toward == "right" and right.face_toward == "left", "left and right slots face the middle")
+	vn.queue_free()
+	await get_tree().process_frame
 
 
 func test_weather() -> void:

@@ -147,7 +147,7 @@
   "morwen_intro": {
     "steps": [
       {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
-      {"say": "morwen", "text": "Shop's open. Touch nothing that hums, bites, or whispers."},
+      {"say": "morwen", "face": "annoyed", "text": "Shop's open. Touch nothing that hums, bites, or whispers."},
       {"say": "player", "text": "I'm {player}. I'm new in town."},
       {"say": "morwen", "text": "I know. The kettle told me. It's a very nosy kettle."},
       {"say": "morwen", "text": "Morwen. Witch, herbalist, occasional dentist. Everything here has a price, and I always collect."},
@@ -158,19 +158,19 @@
     "steps": [
       {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
       {"say": "player", "text": "The stone in the dance hall started glowing when I danced."},
-      {"say": "morwen", "text": "...Say that again. Slowly."},
-      {"say": "morwen", "text": "Listen. Long before the railway, people moved magic the way we move music — with rhythm. Dancing was spellcraft."},
-      {"say": "morwen", "text": "The resonance stones linked every town in a great harmony. Then the Silent Collapse broke the beat. The world fell out of time."},
+      {"say": "morwen", "face": "annoyed", "text": "...Say that again. Slowly."},
+      {"say": "morwen", "face": "default", "text": "Listen. Long before the railway, people moved magic the way we move music — with rhythm. Dancing was spellcraft."},
+      {"say": "morwen", "face": "pensive", "text": "The resonance stones linked every town in a great harmony. Then the Silent Collapse broke the beat. The world fell out of time."},
       {"say": "morwen", "text": "Corruption spreads from wherever the rhythm broke worst. East of town, the old orchard is one such place."},
-      {"say": "morwen", "text": "And you, apparently, make stones sing. Interesting."},
+      {"say": "morwen", "face": "default", "text": "And you, apparently, make stones sing. Interesting."},
       {"choice": [
         {"text": "\"Can you teach me?\"", "goto": "teach"},
         {"text": "\"Why should I trust you?\"", "effects": {"obedience": {"morwen": 2}}, "goto": "trust"}
       ]},
       {"label": "trust"},
-      {"say": "morwen", "text": "You shouldn't. Trust is expensive. But I'm the only witch for forty miles."},
+      {"say": "morwen", "face": "annoyed", "text": "You shouldn't. Trust is expensive. But I'm the only witch for forty miles."},
       {"label": "teach"},
-      {"say": "morwen", "text": "I can. For a price. Two Moonpetals from the flower stall, and a vial of Starlit Dew from the Moon Pond."},
+      {"say": "morwen", "face": "default", "text": "I can. For a price. Two Moonpetals from the flower stall, and a vial of Starlit Dew from the Moon Pond."},
       {"say": "morwen", "text": "The dew only gathers at night. Eight in the evening to four in the morning. Don't fall in."},
       {"effects": {"set_flag": "morwen_explained", "love": {"morwen": 3}}}
     ]
@@ -178,7 +178,7 @@
   "morwen_waiting": {
     "steps": [
       {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
-      {"say": "morwen", "text": "Two Moonpetals. One vial of Starlit Dew, gathered at night. No payment, no lesson."}
+      {"say": "morwen", "face": "annoyed", "text": "Two Moonpetals. One vial of Starlit Dew, gathered at night. No payment, no lesson."}
     ]
   },
   "morwen_lesson": {
@@ -187,14 +187,14 @@
       {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
       {"say": "morwen", "text": "Moonpetals. Dew. Good. Payment accepted."},
       {"effects": {"take_item": {"moonpetal": 2, "starlit_dew": 1}}},
-      {"say": "morwen", "text": "Hold this charm. Close your eyes. Hear the hum under the floor? Under everything?"},
+      {"say": "morwen", "face": "pensive", "text": "Hold this charm. Close your eyes. Hear the hum under the floor? Under everything?"},
       {"say": "player", "text": "...It sounds like a heartbeat. A slow one."},
-      {"say": "morwen", "text": "That's the world's rhythm, what's left of it. Now — dance with me. Let the hum move through your feet."},
+      {"say": "morwen", "face": "default", "text": "That's the world's rhythm, what's left of it. Now — dance with me. Let the hum move through your feet."},
       {"effects": {"set_flag": "learned_resonance", "stat": {"resonance": 1, "magical_energy": 1}, "equip": {"player": "resonance_charm"}, "mana": 100}},
       {"dance": {"partner": "morwen", "style": "magical", "max_steps": 4, "intro": "Sway first. Find the hum. Then let it bloom."}},
-      {"say": "morwen", "text": "Ha! You felt that, didn't you? That's rhythm magic.", "if": {"dance_rank": "C"}},
-      {"say": "morwen", "text": "Clumsy. But the hum answered you. That's what matters.", "if": {"not": {"dance_rank": "C"}}},
-      {"say": "morwen", "text": "In the world, press R to send out a Resonance Pulse. It reveals what's hidden, breaks veils, wards you, and hurts things that live off broken rhythm."},
+      {"say": "morwen", "face": "shout", "text": "Ha! You felt that, didn't you? That's rhythm magic.", "if": {"dance_rank": "C"}},
+      {"say": "morwen", "face": "annoyed", "text": "Clumsy. But the hum answered you. That's what matters.", "if": {"not": {"dance_rank": "C"}}},
+      {"say": "morwen", "face": "default", "text": "In the world, press R to send out a Resonance Pulse. It reveals what's hidden, breaks veils, wards you, and hurts things that live off broken rhythm."},
       {"say": "morwen", "text": "There's a veil on the East Road. Break it. Then go and find out what's wrong with that orchard."},
       {"say": "narrator", "text": "[Learned: Resonance Pulse (R). The Resonant dance style is now available. Meditate in Morwen's circle to grow your magic.]"},
       {"effects": {"love": {"morwen": 4}}}
@@ -203,9 +203,9 @@
   "morwen_after_orchard": {
     "steps": [
       {"show": "player", "at": "left"}, {"show": "morwen", "at": "right"},
-      {"say": "morwen", "text": "The orchard sings. I heard it from here. My kettle cried."},
-      {"say": "morwen", "text": "One stone back in tune. There are hundreds more out there, child. Towns. Races. Whole traditions of dance waiting to be remembered."},
-      {"say": "morwen", "text": "Consider my fee... partially refunded.", "effects": {}},
+      {"say": "morwen", "face": "shout", "text": "The orchard sings. I heard it from here. My kettle cried."},
+      {"say": "morwen", "face": "pensive", "text": "One stone back in tune. There are hundreds more out there, child. Towns. Races. Whole traditions of dance waiting to be remembered."},
+      {"say": "morwen", "face": "default", "text": "Consider my fee... partially refunded.", "effects": {}},
       {"effects": {"money": 30, "love": {"morwen": 5}}}
     ]
   },
@@ -220,7 +220,7 @@
     "steps": [
       {"show": "player", "at": "left"}, {"show": "jax", "at": "right"},
       {"say": "jax", "text": "Yo. You're the train kid, right? Everyone's talking about the new guy."},
-      {"say": "player", "text": "I'm {player}."},
+      {"say": "player", "face": "smug", "text": "I'm {player}."},
       {"say": "jax", "text": "Jax. Best dancer in Willowmere. Don't let the elf tell you different."},
       {"say": "jax", "text": "Heard you tap your feet a lot. Think you've got rhythm? Prove it. Street battle, any time."},
       {"choice": [

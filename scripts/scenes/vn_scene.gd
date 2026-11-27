@@ -5,6 +5,8 @@ extends Control
 ##   {"bg": "backgrounds/x.png", "caption": "Tavern"}      change background
 ##   {"show": "lirael", "at": "right"}                     show portrait (left/center/right)
 ##   {"hide": "lirael"}
+##   "face": "angry" on a show/say step (or {"who": id, "face": ...}) switches
+##   that character's expression (see "expressions" in characters.json)
 ##   {"say": "lirael", "text": "..."}                      dialogue line ("narrator" for narration)
 ##   {"choice": [{"text", "if", "require", "effects", "goto"}]}
 ##   {"effects": {...}}                                    Rules.apply
@@ -73,6 +75,8 @@ func _ready() -> void:
 		p.anchor_top = 0.1
 		p.anchor_bottom = 0.98
 		p.visible = false
+		p.face_toward = {"left": "right", "right": "left"}.get(s, "")
+		p.bust_bottom = (0.75 - p.anchor_top) / (p.anchor_bottom - p.anchor_top)   # just under the box top (0.72)
 		add_child(p)
 		_portraits[s] = p
 
@@ -160,6 +164,8 @@ func _run() -> void:
 			_show(str(s["show"]), str(s.get("at", "right")))
 		if s.has("hide"):
 			_hide(str(s["hide"]))
+		if s.has("face"):
+			_set_face(str(s.get("show", s.get("say", s.get("who", "")))), str(s["face"]))
 		if s.has("effects"):
 			Rules.apply(s["effects"])
 		if s.has("dance"):
@@ -193,6 +199,14 @@ func _show(id: String, at: String) -> void:
 	_shown[id] = at
 	p.modulate.a = 0.0
 	create_tween().tween_property(p, "modulate:a", 1.0, 0.25)
+
+
+## Changes a shown character's expression; it stays until changed again
+## ("" or "default" goes back to the default portrait).
+func _set_face(id: String, face: String) -> void:
+	if _shown.has(id):
+		var p: CharacterPortrait = _portraits[_shown[id]]
+		p.set_expression("" if face == "default" else face)
 
 
 func _hide(id: String) -> void:

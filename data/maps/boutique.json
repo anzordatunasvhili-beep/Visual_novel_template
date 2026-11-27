@@ -6,8 +6,13 @@
   "room": {"w": 9, "h": 7, "floor": "wood_floor", "wall": "wall", "front_wall": "wall_low",
     "patches": [{"tile": "carpet", "rect": [3, 2, 3, 3]}]},
   "objects": [
-    {"id": "boutique_exit", "type": "door", "x": 4, "y": 6, "target": "town", "tx": 29, "ty": 8, "label": "Exit to Willowmere"},
-    {"id": "boutique_counter", "type": "shop", "x": 2, "y": 2, "shop": "boutique", "label": "Boutique Racks", "color": "#d48bb0"},
-    {"id": "boutique_mirror", "type": "wardrobe", "x": 7, "y": 2, "label": "Fitting Mirror"}
+    {"id": "boutique_exit", "type": "door", "x": 4, "y": 6, "target": "town", "tx": 29, "ty": 8, "label": "Exit to Willowmere", "furniture": "door_x"},
+    {"id": "boutique_counter", "type": "shop", "x": 2, "y": 2, "shop": "boutique", "label": "Boutique Racks", "color": "#d48bb0", "furniture": "wardrobe"},
+    {"id": "boutique_mirror", "type": "wardrobe", "x": 7, "y": 2, "label": "Fitting Mirror", "furniture": "wardrobe", "rot": 1},
+    {"id": "boutique_rack2", "type": "decor", "x": 1, "y": 2, "furniture": "wardrobe"},
+    {"id": "boutique_dresser", "type": "decor", "x": 4, "y": 1, "furniture": "dresser"},
+    {"id": "boutique_chest", "type": "decor", "x": 7, "y": 5, "furniture": "chest", "rot": 1},
+    {"id": "boutique_chair", "type": "decor", "x": 6, "y": 4, "furniture": "chair"},
+    {"id": "boutique_cabinet", "type": "decor", "x": 1, "y": 5, "furniture": "cabinet"}
   ]
 }

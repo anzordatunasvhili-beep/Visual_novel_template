@@ -127,6 +127,7 @@ func load_map(id: String, at: Vector2i) -> void:
 			if tdef.has("height") and not covered.has(Vector2i(x, y)):
 				var b := Block.new()
 				b.def = tdef
+				b.tile_id = str(grid[y][x])
 				b.tile = Vector2i(x, y)
 				b.position = Iso.to_screen(Vector2(x, y))
 				sort_root.add_child(b)
@@ -269,7 +270,7 @@ func _recompute_solid() -> void:
 
 func object_at(t: Vector2i) -> MapObject:
 	for obj in objects:
-		if obj.active and obj.tile == t:
+		if obj.active and obj.tile == t and obj.interactive():
 			return obj
 	return null
 
@@ -475,7 +476,7 @@ func _interact_nearest() -> void:
 		_trigger(best)
 		return
 	for obj in objects:
-		if obj.active and Iso.chebyshev(obj.tile, player.tile) <= 1:
+		if obj.active and obj.interactive() and Iso.chebyshev(obj.tile, player.tile) <= 1:
 			_trigger(obj)
 			return
 

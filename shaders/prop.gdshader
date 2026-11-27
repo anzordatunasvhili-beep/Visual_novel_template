@@ -28,6 +28,11 @@ uniform float levels = 9.0;
 uniform float dither = 0.7;
 uniform vec3 lamp_hot : source_color = vec3(1.0, 0.93, 0.7);
 uniform vec3 lamp_warm : source_color = vec3(1.0, 0.76, 0.36);
+// Furniture and doors: hover glow (warm pulsing rim, lifted colours) and
+// overall opacity (doors are half see-through until hovered).
+uniform float hover = 0.0;
+uniform float alpha = 1.0;
+uniform vec3 hover_color : source_color = vec3(1.0, 0.86, 0.5);
 
 float hash(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031 + seed * 0.37);
@@ -125,5 +130,14 @@ void fragment() {
 			res = vec4(gcol, 1.0);
 		}
 	}
+	if (hover > 0.5) {
+		float pulse = 0.65 + 0.35 * sin(TIME * 5.0);
+		if (c.a < 0.5 && res.a > 0.0) {
+			res = vec4(hover_color, pulse);           // glowing outline
+		} else if (c.a >= 0.5) {
+			res.rgb = mix(res.rgb, res.rgb * 1.18 + hover_color * 0.06, 0.8);
+		}
+	}
+	res.a *= alpha;
 	COLOR = res;
 }

@@ -77,29 +77,51 @@ static func draw_token(ci: CanvasItem, id: String, center: Vector2, r: float) ->
 
 # --- Visual novel portrait --------------------------------------------------------
 
+## Portrait image for an expression ("" = default). Characters list extra
+## faces in "expressions": {"angry": "characters/x/portrait_angry.png"}; an
+## unknown or missing expression falls back to the default portrait.
+static func portrait_texture(id: String, expression := "") -> Texture2D:
+	var def: Dictionary = DB.character(id)
+	if expression != "":
+		var ex = def.get("expressions", {})
+		if typeof(ex) == TYPE_DICTIONARY and ex.has(expression):
+			var t := Assets.texture(str(ex[expression]))
+			if t != null:
+				return t
+	return Assets.texture(str(def.get("portrait", "")))
+
+
 ## Draws a full-body portrait inside rect. Returns nothing; callers redraw on
 ## Events.appearance_changed.
-static func draw_portrait(ci: CanvasItem, rect: Rect2, id: String) -> void:
-	var def: Dictionary = DB.character(id)
+## face_toward ("left"/"right"/""): mirror the art when the character's
+## "portrait_facing" points the other way, so speakers look at each other.
+static func draw_portrait(ci: CanvasItem, rect: Rect2, id: String, expression := "", face_toward := "") -> void:
 	var model := Game.model_id(id)
-	var base_tex := Assets.texture(str(def.get("portrait", "")))
+	var base_tex := portrait_texture(id, expression)
 	if base_tex != null:
-		_draw_fitted(ci, base_tex, rect)
+		var facing := str(DB.character(id).get("portrait_facing", ""))
+		var flip := facing != "" and face_toward != "" and facing != face_toward
+		_draw_fitted(ci, base_tex, rect, flip)
 		for slot in LAYER_ORDER:
 			var item_id := slot_item(id, slot)
 			if item_id != "":
 				var t := layer_texture(item_id, model, "portrait")
 				if t != null:
-					_draw_fitted(ci, t, rect)
+					_draw_fitted(ci, t, rect, flip)
 		return
 	_draw_silhouette(ci, rect, id)
 
 
-static func _draw_fitted(ci: CanvasItem, tex: Texture2D, rect: Rect2) -> void:
+static func _draw_fitted(ci: CanvasItem, tex: Texture2D, rect: Rect2, flip := false) -> void:
 	var ts := tex.get_size()
 	var s := minf(rect.size.x / ts.x, rect.size.y / ts.y)
 	var size := ts * s
-	ci.draw_texture_rect(tex, Rect2(rect.position + Vector2((rect.size.x - size.x) * 0.5, rect.size.y - size.y), size), false)
+	var dest := Rect2(rect.position + Vector2((rect.size.x - size.x) * 0.5, rect.size.y - size.y), size)
+	if flip:
+		ci.draw_set_transform(Vector2(dest.position.x * 2.0 + dest.size.x, 0.0), 0.0, Vector2(-1, 1))
+	ci.draw_texture_rect(tex, dest, false)
+	if flip:
+		ci.draw_set_transform(Vector2.ZERO)
 
 
 static func _draw_silhouette(ci: CanvasItem, rect: Rect2, id: String) -> void:

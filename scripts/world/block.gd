@@ -6,10 +6,11 @@ const Iso = preload("res://scripts/world/iso.gd")
 
 var def: Dictionary = {}
 var tile := Vector2i.ZERO
+var tile_id := ""
 
 
 func _draw() -> void:
-	var tex := Assets.texture(str(def.get("texture", "")))
+	var tex := Assets.texture(DB.tile_texture(tile_id, tile) if tile_id != "" else str(def.get("texture", "")))
 	if tex != null:
 		draw_texture(tex, Vector2(-tex.get_width() * 0.5, Iso.TILE_H * 0.5 - tex.get_height()))
 		return

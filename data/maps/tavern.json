@@ -6,9 +6,19 @@
   "room": {"w": 12, "h": 9, "floor": "wood_floor", "wall": "wall", "front_wall": "wall_low",
     "patches": [{"tile": "stage", "rect": [7, 2, 3, 3]}]},
   "objects": [
-    {"id": "tavern_exit", "type": "door", "x": 6, "y": 8, "target": "town", "tx": 6, "ty": 17, "label": "Exit to Willowmere"},
-    {"id": "tavern_bar", "type": "shop", "x": 2, "y": 3, "shop": "tavern_bar", "label": "Bar"},
-    {"id": "tavern_board", "type": "job", "x": 3, "y": 1, "label": "Tavern Work Board", "jobs": ["tavern_serve", "tavern_perform", "tavern_chat"]},
-    {"id": "tavern_stage", "type": "dance_floor", "x": 8, "y": 3, "label": "Tavern Stage"}
+    {"id": "tavern_exit", "type": "door", "x": 6, "y": 8, "target": "town", "tx": 6, "ty": 17, "label": "Exit to Willowmere", "furniture": "door_x"},
+    {"id": "tavern_bar", "type": "shop", "x": 2, "y": 3, "shop": "tavern_bar", "label": "Bar", "furniture": "long_table", "rot": 1},
+    {"id": "tavern_board", "type": "job", "x": 3, "y": 1, "label": "Tavern Work Board", "jobs": ["tavern_serve", "tavern_perform", "tavern_chat"], "furniture": "cabinet"},
+    {"id": "tavern_stage", "type": "dance_floor", "x": 8, "y": 3, "label": "Tavern Stage"},
+    {"id": "tavern_barrel1", "type": "decor", "x": 1, "y": 1, "furniture": "barrel"},
+    {"id": "tavern_barrel2", "type": "decor", "x": 1, "y": 2, "furniture": "barrel"},
+    {"id": "tavern_barrel3", "type": "decor", "x": 2, "y": 1, "furniture": "barrel"},
+    {"id": "tavern_crate", "type": "decor", "x": 10, "y": 1, "furniture": "crate"},
+    {"id": "tavern_table1", "type": "decor", "x": 3, "y": 6, "furniture": "round_table"},
+    {"id": "tavern_stool1", "type": "decor", "x": 4, "y": 6, "furniture": "stool"},
+    {"id": "tavern_stool2", "type": "decor", "x": 3, "y": 7, "furniture": "stool"},
+    {"id": "tavern_table2", "type": "decor", "x": 9, "y": 7, "furniture": "round_table"},
+    {"id": "tavern_stool3", "type": "decor", "x": 10, "y": 7, "furniture": "stool"},
+    {"id": "tavern_stool4", "type": "decor", "x": 8, "y": 7, "furniture": "stool"}
   ]
 }

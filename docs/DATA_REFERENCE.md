@@ -32,6 +32,10 @@ A dictionary is true only when **every** key holds.
 
 ### `characters.json`
 `name, race, title, model, color, skin, hair_color, personality, difficulty, portrait, iso_sprite`
+Portrait options:
+* `expressions {name: path}`: extra faces that scenes switch with `"face"`. A missing face falls back to `portrait`.
+* `portrait_facing` (`"left"` or `"right"`): which way the art looks. Dialogue mirrors it so characters on the left and right face each other.
+* `portrait_bust: true`: the art is a head-and-shoulders bust. Dialogue raises it so its bottom tucks just under the text box.
 `relationship: {start_love, start_obedience, love_gain, love_loss, obedience_gain, obedience_loss}` sets how hard the character is to win over.
 `inventory, equipped {slot: item}, presets {name: {slot: item}}, shop`
 `appears_if` (condition), `routine: [{from, map, x, y, wander, if}]`. The latest entry whose `from` hour has passed applies; `"map": ""` means away.
@@ -62,6 +66,17 @@ The look is seeded per map from its id. Set `"terrain_seed"` in a map to reroll 
 `tools/blender/build_buildings.py` reads every connected footprint of `bld_*` tiles in a map and builds a matching building from the modular kit, then renders it. It writes `buildings.json`: `{map: [{id, tile, x, y, w, h, sprite, lights, anchor, size}]}`. The `anchor` is the sprite pixel of the footprint's first tile centre. In game the building replaces the placeholder blocks of its footprint. It is drawn as one strip per tile column, y-sorted so characters pass behind and in front correctly, with `shaders/building.gdshader` (ink outline, posterize and dither, rim light, night window glow from the `lights` mask). When a sprite is missing, the placeholder blocks come back.
 Hovering a building makes its real entrance (`door_mask`, rendered by the generator) glow with a pulsing rim, and shows the building's name as a sign above the door. The name is taken from the map label inside the footprint; building labels only appear on hover. Clicking a building walks to its door. A building between the camera and the player turns see-through. The old placeholder door markers are hidden on buildings, and footprints have gravel underneath.
 `building_styles.json` holds one style per `bld_*` tile: `storeys`, `ground` (`shop` = shop front plus tall ground floor, `house` = windows and a door), `dormers` (chance), `ledge`, `upper` (weighted module mix: `window_plain`, `window_balcony`, `window_arch`, `balcony_door`, `blank`), `palette {wall_ground, wall_upper, trim, stone, roof, glass, iron, accent}` and optional `palette_variants`. Every building gets its own seed, so the module mix, dormers, lit windows and a small colour jitter (`jitter {hue, sat, val}`) differ between buildings of the same type.
+
+### `interiors.json` (generated) and furnished rooms
+`tools/blender/build_interiors.py` writes `{furniture: {id: [{sprite, anchor, size, kit, rot}]}, tiles: {set: [variant images]}}`.
+* **Tiles:** a tile with `"interior": "<set>"` is drawn with one of that set's images, picked per cell. Floors also get a soft shadow where they meet a wall.
+* **Furniture:** any map object can show furniture with `"furniture": "<id>", "rot": n`. It gets an ink outline, a contact shadow and a warm glow on hover.
+* **Doors:** use `door_x` (in the front-left wall) or `door_y`. They are drawn half see-through and turn solid while hovered.
+* **Decor:** `{"type": "decor", "x", "y", "furniture"}` places furniture that blocks its tile but can't be hovered or used.
+
+Rooms take `door_tile` for the doorway floor.
+* Normal rooms use `wood_floor` / `stone_floor` / `hall_floor` / `carpet` / `stage` with `wall` and `wall_low`.
+* The witch's shop uses `dungeon_floor`, `rune_floor`, `wall_dark` and `wall_dark_low`.
 
 ### `weather.json`
 The `Weather` autoload runs it. Every in-game hour the weather keeps its kind with `persistence` chance, otherwise it picks a new one by `weights`. `kinds {id: {name, icon, rain, snowfall, wind, dark, lightning [min, max] s, cold}}` sets how heavy each kind is and how much it darkens the day. `rates` set how fast intensities blend and how fast the ground gets wet and dries, how fast snow builds up and melts, and how fast ice freezes and thaws.
@@ -106,7 +121,7 @@ Either `rows` + `legend` (char → tile id) + `fill`, or `room: {w, h, floor, wa
 `restored_if` (condition) + `restore {tile: tile}` swaps tiles and removes enemies once the region is restored.
 
 ### `scenes/*.json`
-`{scene_id: {background, caption, on_end, steps: [...]}}`. Step types: `say` + `text`, `show` + `at` (left/center/right), `hide`, `bg` + `caption`, `choice: [{text, if, require, effects, goto}]`, `effects`, `label`, `goto`, `dance` (config, then resume), `end`. Any step may have `if`. `{player}` is replaced with the player's name. Finishing a scene sets `seen_<id>`.
+`{scene_id: {background, caption, on_end, steps: [...]}}`. Step types: `say` + `text`, `show` + `at` (left/center/right), `hide`, `bg` + `caption`, `choice: [{text, if, require, effects, goto}]`, `effects`, `label`, `goto`, `dance` (config, then resume), `end`. Any step may have `if`. A `show` or `say` step may carry `"face": "<expression>"` to switch that character's expression (or use `{"who": id, "face": ...}` on its own). The face stays until it is changed, and `"default"` returns to the main portrait. `{player}` is replaced with the player's name. Finishing a scene sets `seen_<id>`.
 
 ### Others
 * `quests.json`: `{title, main, description, stages [{text, goal, on_complete, manual}], rewards}`

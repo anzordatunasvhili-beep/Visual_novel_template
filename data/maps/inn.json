@@ -6,9 +6,16 @@
   "room": {"w": 10, "h": 8, "floor": "wood_floor", "wall": "wall", "front_wall": "wall_low",
     "patches": [{"tile": "carpet", "rect": [4, 3, 3, 3]}]},
   "objects": [
-    {"id": "inn_exit", "type": "door", "x": 5, "y": 7, "target": "town", "tx": 10, "ty": 8, "label": "Exit to Willowmere"},
-    {"id": "inn_counter", "type": "shop", "x": 2, "y": 2, "shop": "inn_counter", "label": "Pim's Counter"},
-    {"id": "inn_bed", "type": "bed", "x": 7, "y": 2, "label": "Your Bed", "if": {"flag": "room_rented"}},
-    {"id": "inn_mirror", "type": "wardrobe", "x": 8, "y": 4, "label": "Wardrobe Mirror"}
+    {"id": "inn_exit", "type": "door", "x": 5, "y": 7, "target": "town", "tx": 10, "ty": 8, "label": "Exit to Willowmere", "furniture": "door_x"},
+    {"id": "inn_counter", "type": "shop", "x": 2, "y": 2, "shop": "inn_counter", "label": "Pim's Counter", "furniture": "round_table"},
+    {"id": "inn_bed", "type": "bed", "x": 7, "y": 2, "label": "Your Bed", "if": {"flag": "room_rented"}, "furniture": "bed"},
+    {"id": "inn_mirror", "type": "wardrobe", "x": 8, "y": 4, "label": "Wardrobe Mirror", "furniture": "wardrobe", "rot": 1},
+    {"id": "inn_bed2", "type": "decor", "x": 8, "y": 2, "furniture": "bed_striped"},
+    {"id": "inn_cabinet", "type": "decor", "x": 8, "y": 1, "furniture": "cabinet"},
+    {"id": "inn_dresser", "type": "decor", "x": 6, "y": 1, "furniture": "dresser"},
+    {"id": "inn_table", "type": "decor", "x": 2, "y": 5, "furniture": "round_table"},
+    {"id": "inn_chair1", "type": "decor", "x": 3, "y": 5, "furniture": "chair"},
+    {"id": "inn_chair2", "type": "decor", "x": 2, "y": 6, "furniture": "chair"},
+    {"id": "inn_barrel", "type": "decor", "x": 1, "y": 1, "furniture": "barrel"}
   ]
 }

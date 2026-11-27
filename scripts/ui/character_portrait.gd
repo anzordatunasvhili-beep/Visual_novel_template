@@ -22,9 +22,23 @@ func _ready() -> void:
 	)
 
 
-func set_char(id: String) -> void:
+var expression := ""      # face from the character's "expressions" ("" = default)
+var face_toward := ""     # "left"/"right": mirror art that would look away
+## Bust portraits ("portrait_bust": true) end at this fraction of the slot
+## height, so a dialogue box can hide their cut-off edge (1.0 = slot bottom).
+var bust_bottom := 1.0
+
+
+func set_char(id: String, expr := "") -> void:
 	char_id = id
+	expression = expr
 	queue_redraw()
+
+
+func set_expression(expr: String) -> void:
+	if expr != expression:
+		expression = expr
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -34,4 +48,7 @@ func _draw() -> void:
 		var r := minf(size.x, size.y) * 0.4
 		CharacterArt.draw_token(self, char_id, size * 0.5, r)
 	else:
-		CharacterArt.draw_portrait(self, Rect2(Vector2.ZERO, size), char_id)
+		var r := Rect2(Vector2.ZERO, size)
+		if DB.character(char_id).get("portrait_bust", false) and CharacterArt.portrait_texture(char_id) != null:
+			r.size.y *= bust_bottom
+		CharacterArt.draw_portrait(self, r, char_id, expression, face_toward)

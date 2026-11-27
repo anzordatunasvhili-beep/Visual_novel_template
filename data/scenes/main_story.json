@@ -5,11 +5,11 @@
       {"say": "narrator", "text": "The train rattles through a grey countryside. Fields without birds. Towns without music."},
       {"say": "narrator", "text": "Ever since the Silent Collapse, the world has been... quieter. Songs fall flat. Dances stumble. Nobody can say why."},
       {"show": "player", "at": "left"},
-      {"say": "player", "text": "(Willowmere. Last stop. A new town, a new start. Nobody there knows me.)"},
+      {"say": "player", "face": "sad", "text": "(Willowmere. Last stop. A new town, a new start. Nobody there knows me.)"},
       {"say": "narrator", "text": "Your foot is tapping again. One-two-three, one-two-three. It always does that."},
       {"show": "sera", "at": "right"},
       {"say": "sera", "text": "You keep time very well. Most people forgot how."},
-      {"say": "player", "text": "Oh — sorry. Was I bothering you?"},
+      {"say": "player", "face": "default", "text": "Oh — sorry. Was I bothering you?"},
       {"say": "sera", "text": "No. It's the first real rhythm I've heard in a long while."},
       {"choice": [
         {"text": "\"I'm {player}. Are you getting off at Willowmere too?\"", "effects": {"love": {"sera": 2}}, "goto": "friendly"},
@@ -22,9 +22,10 @@
       {"say": "sera", "text": "Something like that. Call me Sera."},
       {"label": "end"},
       {"say": "sera", "text": "Willowmere has an old dance hall. Go and see it, {player}. The floor there remembers things."},
-      {"say": "player", "text": "How do you know my name?"},
+      {"say": "player", "face": "stern", "text": "How do you know my name?"},
       {"say": "narrator", "text": "The train lurches. Brakes scream. When you look back, her seat is empty."},
       {"hide": "sera"},
+      {"bg": "backgrounds/station.png", "caption": "Willowmere Station", "face": "default", "who": "player"},
       {"say": "narrator", "text": "WILLOWMERE, calls the conductor. You step out onto the platform with 25 coins and a suitcase."},
       {"effects": {"set_flag": "met_sera_train", "meet": "sera", "start_quest": "main_arrival"}}
     ]
@@ -80,7 +81,7 @@
       {"show": "player", "at": "left"},
       {"say": "narrator", "text": "Your pulse strikes the veil and it rings like a struck glass, then shatters into falling notes."},
       {"say": "narrator", "text": "Beyond it, the road runs into a grey orchard. Trees without leaves. Wind without sound."},
-      {"say": "player", "text": "(That's where the silence is coming from. I can feel it.)"},
+      {"say": "player", "face": "stern", "text": "(That's where the silence is coming from. I can feel it.)"},
       {"effects": {"set_flag": "east_road_open"}}
     ]
   },
@@ -91,7 +92,7 @@
       {"show": "player", "at": "left"},
       {"say": "narrator", "text": "Ash crunches underfoot. Hunched shapes shuffle between the dead trees — things that were once people's music, maybe, gone wrong."},
       {"say": "narrator", "text": "A sour bog cuts across the path. Walking through it drains your strength — unless a Resonance Pulse wards you."},
-      {"say": "player", "text": "(Keep to the beat. Pulse when they get close. R.)"}
+      {"say": "player", "face": "stern", "text": "(Keep to the beat. Pulse when they get close. R.)"}
     ]
   },
 
@@ -101,7 +102,7 @@
       {"show": "player", "at": "left"},
       {"say": "narrator", "text": "At the orchard's heart stands a black, twisted trunk, pulsing slowly — out of time with everything."},
       {"say": "narrator", "text": "It's like a heartbeat with a stutter. Every creature here moves to that broken rhythm."},
-      {"say": "player", "text": "(Clear its guardians, then pulse it until it remembers the right beat.)"}
+      {"say": "player", "face": "stern", "text": "(Clear its guardians, then pulse it until it remembers the right beat.)"}
     ]
   },
 

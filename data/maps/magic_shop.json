@@ -3,11 +3,16 @@
   "name": "Morwen's Curios",
   "indoor": true,
   "scene_background": "backgrounds/magic_shop.png",
-  "room": {"w": 8, "h": 7, "floor": "stone_floor", "wall": "wall_dark", "front_wall": "wall_low",
+  "room": {"w": 8, "h": 7, "floor": "dungeon_floor", "wall": "wall_dark", "front_wall": "wall_dark_low", "door_tile": "dungeon_floor",
     "patches": [{"tile": "rune_floor", "rect": [4, 1, 2, 2]}]},
   "objects": [
-    {"id": "magic_exit", "type": "door", "x": 4, "y": 6, "target": "town", "tx": 35, "ty": 17, "label": "Exit to Willowmere"},
-    {"id": "magic_counter", "type": "shop", "x": 2, "y": 2, "shop": "magic_shop", "label": "Curio Shelves", "color": "#7c5aa6"},
-    {"id": "magic_circle", "type": "job", "x": 5, "y": 2, "label": "Meditation Circle", "jobs": ["magic_meditate"], "color": "#a07cf0", "glyph": "✦", "solid": false}
+    {"id": "magic_exit", "type": "door", "x": 4, "y": 6, "target": "town", "tx": 35, "ty": 17, "label": "Exit to Willowmere", "furniture": "door_x"},
+    {"id": "magic_counter", "type": "shop", "x": 2, "y": 2, "shop": "magic_shop", "label": "Curio Shelves", "color": "#7c5aa6", "furniture": "potion_table"},
+    {"id": "magic_circle", "type": "job", "x": 5, "y": 2, "label": "Meditation Circle", "jobs": ["magic_meditate"], "color": "#a07cf0", "furniture": "basin"},
+    {"id": "magic_barrel", "type": "decor", "x": 1, "y": 1, "furniture": "barrel"},
+    {"id": "magic_chest", "type": "decor", "x": 6, "y": 1, "furniture": "chest"},
+    {"id": "magic_crate", "type": "decor", "x": 1, "y": 5, "furniture": "crate"},
+    {"id": "magic_table", "type": "decor", "x": 6, "y": 4, "furniture": "long_table", "rot": 1},
+    {"id": "magic_stool", "type": "decor", "x": 6, "y": 5, "furniture": "stool"}
   ]
 }
