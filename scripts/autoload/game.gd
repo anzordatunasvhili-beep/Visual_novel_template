@@ -6,7 +6,6 @@ extends Node
 const Inventory = preload("res://scripts/core/inventory.gd")
 const STAT_IDS := ["stamina", "strength", "agility", "rhythm", "technique", "expression",
 	"charisma", "reputation", "empathy", "magical_energy", "control", "resonance"]
-const SAVE_PATH := "user://savegame.json"
 const SAVE_VERSION := 1
 
 var started := false
@@ -23,6 +22,8 @@ var chars: Dictionary = {}          # id -> runtime state, see _make_char_state
 var quests: Dictionary = {}         # id -> {"stage": int, "done": bool}
 var unlocked_moves: Dictionary = {}
 var current_map := ""
+var chores_done: Dictionary = {}   # chore job id -> day it was last done (chores are once a day)
+var current_room := ""   # name of the room the player is in (indoor maps with "rooms")
 var player_tile := Vector2i.ZERO
 var last_dance: Dictionary = {}
 
@@ -37,6 +38,7 @@ var inventory: Inventory:
 # --- Lifecycle ---------------------------------------------------------------
 
 func new_game() -> void:
+	chores_done = {}
 	money = int(DB.cfg("start_money", 20))
 	day = 1
 	hour = int(DB.cfg("start_hour", 8))
@@ -83,6 +85,7 @@ func _make_char_state(id: String) -> Dictionary:
 		"last_gift_day": -1,
 		"last_talk_day": -1,
 		"known_gifts": {},
+		"favour": 0,        # earned with chores, spent asking favours
 	}
 
 
@@ -243,6 +246,21 @@ func change_mana(delta: float) -> void:
 
 func char_state(id: String) -> Dictionary:
 	return chars.get(id, {})
+
+
+func favour(id: String) -> int:
+	return int(char_state(id).get("favour", 0))
+
+
+func add_favour(id: String, n: int) -> void:
+	if not chars.has(id):
+		return
+	chars[id]["favour"] = maxi(0, favour(id) + n)
+	Events.relationship_changed.emit(id)
+
+
+func chore_done_today(job_id: String) -> bool:
+	return int(chores_done.get(job_id, -1)) == day
 
 
 func meet(id: String) -> void:
@@ -574,14 +592,14 @@ func to_save() -> Dictionary:
 			"equipped": s["equipped"], "presets": s["presets"],
 			"inventory": s["inventory"].to_dict(),
 			"last_gift_day": s["last_gift_day"], "last_talk_day": s["last_talk_day"],
-			"known_gifts": s["known_gifts"],
+			"known_gifts": s["known_gifts"], "favour": s["favour"],
 		}
 	return {
 		"version": SAVE_VERSION, "money": money, "day": day, "hour": hour, "minute": minute,
 		"flags": flags, "stats": stats, "stamina_now": stamina_now, "mana_now": mana_now,
 		"chars": cs, "quests": quests, "unlocked_moves": unlocked_moves,
 		"current_map": current_map, "player_tile": [player_tile.x, player_tile.y],
-		"last_dance": last_dance,
+		"last_dance": last_dance, "chores_done": chores_done,
 		"weather": Weather.to_dict(),
 	}
 
@@ -611,6 +629,7 @@ func from_save(d: Dictionary) -> void:
 		s["last_gift_day"] = int(src.get("last_gift_day", -1))
 		s["last_talk_day"] = int(src.get("last_talk_day", -1))
 		s["known_gifts"] = src.get("known_gifts", {})
+		s["favour"] = int(src.get("favour", 0))
 	quests = {}
 	for q in d.get("quests", {}):
 		quests[q] = {"stage": int(d["quests"][q]["stage"]), "done": bool(d["quests"][q]["done"])}
@@ -619,29 +638,99 @@ func from_save(d: Dictionary) -> void:
 	var pt: Array = d.get("player_tile", [player_tile.x, player_tile.y])
 	player_tile = Vector2i(int(pt[0]), int(pt[1]))
 	last_dance = d.get("last_dance", {})
+	chores_done = d.get("chores_done", {})
 	stamina_now = float(d.get("stamina_now", max_stamina()))
 	mana_now = float(d.get("mana_now", max_mana()))
 	_emit_all()
 
 
-func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+## Save slots: 0 = quick save (F5 / quick load F9), 1..SLOT_COUNT = manual slots.
+## The old single save file is used as the quick slot if no slot file exists.
+const SLOT_COUNT := 6
+const LEGACY_SAVE := "user://savegame.json"
 
 
-func save_game() -> bool:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+func slot_path(slot: int) -> String:
+	return "user://save_%d.json" % slot
+
+
+func _slot_file(slot: int) -> String:
+	var p := slot_path(slot)
+	if slot == 0 and not FileAccess.file_exists(p) and FileAccess.file_exists(LEGACY_SAVE):
+		return LEGACY_SAVE
+	return p
+
+
+## Any slot (slot = -1) or one slot.
+func has_save(slot := -1) -> bool:
+	if slot >= 0:
+		return FileAccess.file_exists(_slot_file(slot))
+	for i in SLOT_COUNT + 1:
+		if has_save(i):
+			return true
+	return false
+
+
+## The most recently written slot, or -1.
+func latest_slot() -> int:
+	var best := -1
+	var best_t := -1
+	for i in SLOT_COUNT + 1:
+		if has_save(i):
+			var t := FileAccess.get_modified_time(_slot_file(i))
+			if t > best_t:
+				best_t = t
+				best = i
+	return best
+
+
+## Summary of a slot for the save / load screen ({} when empty).
+func slot_info(slot: int) -> Dictionary:
+	if not has_save(slot):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(_slot_file(slot))) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		return {"corrupt": true}
+	var d: Dictionary = json.data
+	var meta: Dictionary = d.get("meta", {})
+	var when := str(meta.get("saved_at", ""))
+	if when == "":
+		when = Time.get_datetime_string_from_unix_time(FileAccess.get_modified_time(_slot_file(slot)), true)
+	return {
+		"day": int(d.get("day", 1)), "hour": int(d.get("hour", 0)), "minute": int(d.get("minute", 0)),
+		"map": str(d.get("current_map", "")), "money": int(d.get("money", 0)), "saved_at": when,
+	}
+
+
+func save_game(slot := 0) -> bool:
+	var f := FileAccess.open(slot_path(slot), FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(to_save(), "\t"))
-	Events.notify.emit("Game saved.")
+	var data := to_save()
+	data["meta"] = {"saved_at": Time.get_datetime_string_from_system(false, true), "slot": slot}
+	f.store_string(JSON.stringify(data, "\t"))
+	f.close()
+	Events.notify.emit("Game saved." if slot == 0 else "Saved to slot %d." % slot)
 	return true
 
 
-func load_game() -> bool:
-	if not has_save():
+func delete_save(slot: int) -> void:
+	var paths := [slot_path(slot)]
+	if slot == 0:
+		paths.append(LEGACY_SAVE)
+	for p in paths:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+## Loads a slot (default: the most recent one).
+func load_game(slot := -1) -> bool:
+	if slot < 0:
+		slot = latest_slot()
+	if slot < 0 or not has_save(slot):
 		return false
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(SAVE_PATH)) != OK or typeof(json.data) != TYPE_DICTIONARY:
+	if json.parse(FileAccess.get_file_as_string(_slot_file(slot))) != OK or typeof(json.data) != TYPE_DICTIONARY:
 		Events.notify.emit("Save file is corrupted.")
 		return false
 	from_save(json.data)

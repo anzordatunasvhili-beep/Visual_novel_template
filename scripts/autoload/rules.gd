@@ -162,6 +162,9 @@ func apply(effects) -> void:
 					Game.change_obedience(str(c), float(v[c]))
 			"money":
 				Game.add_money(int(v))
+			"favour":
+				for c in v:
+					Game.add_favour(str(c), int(v[c]))
 			"weather":
 				Weather.set_weather(str(v))
 			"give_item":

@@ -1,0 +1,3 @@
+Placeholder map sprites: "Character Template 4.2" (16x16 Idle / Walk / Run sheets) by ErisEsra
+https://www.erisesra.com/socials - free for commercial and non-commercial games; do not resell or repackage the templates.
+Cells are 48x48: 4 frames per row; rows = front, front-side, side, back-side, back (facing right; mirrored for left).

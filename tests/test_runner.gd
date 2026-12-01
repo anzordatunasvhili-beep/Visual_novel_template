@@ -9,6 +9,8 @@ const VNScene = preload("res://scripts/scenes/vn_scene.gd")
 const DanceScene = preload("res://scripts/scenes/dance_scene.gd")
 const Main = preload("res://scripts/main.gd")
 const Iso = preload("res://scripts/world/iso.gd")
+const UI = preload("res://scripts/ui/ui_theme.gd")
+const Actor = preload("res://scripts/world/actor.gd")
 
 var failures := 0
 var passes := 0
@@ -31,13 +33,19 @@ func _ready() -> void:
 	test_gifts()
 	test_dance()
 	await test_quests()
+	test_chores()
+	test_layered_art()
+	test_story_context()
+	test_privacy_rules()
 	test_save_load()
+	test_actor_path()
 	await test_maps()
 	test_terrain_and_roads()
 	await test_buildings()
 	test_weather()
 	await test_expressions()
 	await test_interiors()
+	await test_pack()
 	await test_props()
 	await test_scenes()
 	await test_main_smoke()
@@ -172,7 +180,7 @@ func test_quests() -> void:
 	Game.new_game()
 	Game.start_quest("main_arrival")
 	check(Game.quest_stage("main_arrival") == 0, "quest started")
-	Game.set_flag("room_rented")
+	Game.set_flag("home_found")
 	await get_tree().process_frame
 	check(Game.quest_stage("main_arrival") == 1, "quest advanced on flag")
 	Game.set_flag("did_job")
@@ -187,6 +195,152 @@ func test_quests() -> void:
 	await get_tree().process_frame
 	check(Game.quest_done("lirael_perfection"), "personal quest completes")
 	check(Game.is_move_unlocked("moonlit_spin"), "move unlocked by quest")
+
+
+func test_actor_path() -> void:
+	print("actor paths")
+	var a := Actor.new()
+	a.place(Vector2i(5, 5))
+	a.fpos = Vector2(5.5, 5.0)          # half way to (6, 5)
+	a.set_path([Vector2i(5, 5), Vector2i(6, 5), Vector2i(7, 5)])
+	check(Vector2i(a.path[0]) == Vector2i(6, 5), "re-clicking mid-step does not walk back")
+	a.set_path([Vector2i(5, 5), Vector2i(4, 5)])
+	check(Vector2i(a.path[0]) == Vector2i(5, 5), "turning around still returns through the tile")
+	a.free()
+	check(UI.dial_name(12, "clear") == "dial_day" and UI.dial_name(23, "rain") == "dial_rain_night", "sky dial picks time and weather")
+	check(Game.SLOT_COUNT >= 3, "several save slots")
+
+
+func test_chores() -> void:
+	print("chores")
+	Game.new_game()
+	var m := Main.new()
+	Game.hour = 10
+	var j: Dictionary = DB.jobs["chore_dishes"]
+	check(m._job_block_reason(j, "chore_dishes") == "", "dishes can be done in the morning")
+	m._do_job("chore_dishes")
+	check(Game.favour("lirael") == 1 and Game.favour("sera") == 1, "chores earn favour with the housemates")
+	check(m._job_block_reason(j, "chore_dishes") == "Already done today", "a chore is once a day")
+	Game.day += 1
+	check(m._job_block_reason(j, "chore_dishes") == "", "chores reset the next day")
+	Game.add_favour("lirael", 5)
+	var xp0: int = Game.stats["technique"]["xp"] + Game.stats["technique"]["level"] * 1000
+	m._use_favour("lirael", DB.character("lirael")["favours"][0])
+	check(Game.favour("lirael") == 3, "asking a favour spends favour")
+	check(Game.stats["technique"]["xp"] + Game.stats["technique"]["level"] * 1000 > xp0, "Lirael's lesson trains technique")
+	var d := Game.to_save()
+	Game.new_game()
+	Game.from_save(d)
+	check(Game.favour("lirael") == 3 and Game.chores_done.has("chore_dishes"), "favour and chores survive saving")
+	for jid in DB.jobs:
+		if str(DB.jobs[jid].get("type", "")) == "chore":
+			for c in DB.jobs[jid].get("favour", {}):
+				check(DB.characters.has(c), "%s gives favour to a real character" % jid)
+	m.free()
+
+
+## Story fits the shared house: who says what where, and relationship beats.
+func test_story_context() -> void:
+	print("story context")
+	Game.new_game()
+	Game.set_flag("met_sera_train")
+	Game.current_map = "manor"
+	check(Game.pick_talk_scene("lirael") == "lirael_intro", "first talk with Lirael at home is her intro")
+	Game.meet("lirael")
+	check(Game.pick_talk_scene("lirael") == "lirael_home", "Lirael has home small talk")
+	check(Game.pick_talk_scene("sera") == "sera_home", "Sera talks at home, not on a station backdrop")
+	Game.current_map = "town"
+	check(Game.pick_talk_scene("sera") == "sera_platform", "Sera's platform talk happens in town")
+	Game.set_flag("restored_orchard")
+	check(Game.pick_talk_scene("sera") == "sera_reveal", "Sera's reveal happens in town")
+	Game.current_map = "manor"
+	check(Game.pick_talk_scene("sera") == "sera_wait_platform", "at home Sera asks to meet on the platform")
+	Game.clear_flag("restored_orchard")
+	Game.change_love("sera", 25)
+	check(Game.pick_talk_scene("sera") == "sera_home_mid", "Sera opens up at love 20+")
+	for cid in ["morwen", "hilda", "celine", "jax"]:
+		Game.meet(cid)
+		Game.chars[cid]["love"] = 26
+		check(Game.pick_talk_scene(cid) == cid + "_mid", "%s has a scene at love 25" % cid)
+	# Every talk entry and favour points at real scenes / items.
+	for cid in DB.characters:
+		for t in DB.character(str(cid)).get("talk", []):
+			check(DB.scenes.has(str(t["scene"])), "%s talk scene %s exists" % [cid, t["scene"]])
+		for f in DB.character(str(cid)).get("favours", []):
+			for it in f.get("effects", {}).get("give_item", {}):
+				check(not DB.item(str(it)).is_empty(), "%s favour gives a real item %s" % [cid, it])
+
+
+func test_privacy_rules() -> void:
+	print("privacy")
+	Game.new_game()
+	var w := World.new()
+	add_child(w)
+	Game.hour = 22
+	w.load_map("manor_up", Vector2i(2, 6))
+	var door = w.inner_door_at(Vector2i(2, 5))
+	check(w.npcs.has("lirael") and w.npcs["lirael"].activity == "reading", "Lirael reads in her room at 22:00")
+	check(w.door_occupant(door) == "lirael", "Lirael keeps her door shut to strangers")
+	Game.chars["lirael"]["love"] = 35
+	check(w.door_occupant(door) == "", "...but lets a trusted housemate in")
+	Game.hour = 12
+	w.load_map("manor", Vector2i(3, 2))
+	var m := Main.new()
+	m.world = w
+	check(not m.can_dance_here(), "no dancing in the kitchen")
+	w.player.place(Vector2i(9, 4))
+	check(m.can_dance_here(), "the living room has space to dance")
+	w.load_map("dance_hall", Vector2i(7, 8))
+	check(m.can_dance_here(), "the dance hall is for dancing")
+	m.world = null
+	m.free()
+	w.queue_free()
+
+
+## Paper-doll art: portraits and dance frames stack a body and the worn clothes.
+func test_layered_art() -> void:
+	print("layered art")
+	const LayeredArt = preload("res://scripts/ui/layered_art.gd")
+	const DanceStage = preload("res://scripts/scenes/dance_stage.gd")
+	Game.new_game()
+	LayeredArt.clear_cache()
+	var img := Image.create_empty(8, 12, false, Image.FORMAT_RGBA8)
+	img.fill(Color(1, 0, 0, 0.5))
+	var root := "user://layer_test/"
+	var wear := str(Game.equipped("lirael").get("upper", ""))
+	DirAccess.make_dir_recursive_absolute(root + "portraits/lirael")
+	DirAccess.make_dir_recursive_absolute(root + "dance/waltz")
+	for f in ["portraits/lirael/body.png", "portraits/lirael/face_smile.png", "portraits/lirael/%s.png" % wear,
+			"dance/waltz/player_body_0.png", "dance/waltz/player_body_1.png", "dance/waltz/lirael_body_0.png",
+			"dance/waltz/lirael_body_1.png", "dance/waltz/lirael_%s_0.png" % wear]:
+		img.save_png(root + f)
+	var pl: Array = LayeredArt.portrait_layers("lirael", "happy", root + "portraits/")
+	check(pl.size() == 3, "portrait = body + face ('happy' is the smile code) + worn top")
+	check(LayeredArt.portrait_layers("lirael", "sad", root + "portraits/").size() == 2, "a missing face falls back to neutral: body + top")
+	check(LayeredArt.portrait_layers("sera", "", root + "portraits/").is_empty(), "no body art -> blank portrait")
+	var stage := DanceStage.new(["lirael", "player"])
+	stage.root = root + "dance/"
+	add_child(stage)
+	stage.play("waltz")
+	check(stage.has_art() and stage._frames.size() == 2, "dance move has 2 frames")
+	check(stage.frame_layers().size() == 3, "frame 0 = Lirael's body + her top + the player's body")
+	stage.play("unknown_move")
+	check(not stage.has_art(), "a move without art (and no idle) shows the blank stage")
+	stage.queue_free()
+	LayeredArt.clear_cache()
+	# Expression codes: aliases, fallbacks, full-bust faces (Morwen's real art).
+	check(LayeredArt.expression_code("pensive") == "sad" and LayeredArt.expression_code("") == "neutral", "scene face names map to standard codes")
+	var mw: Array = LayeredArt.portrait_layers("morwen", "shout")
+	check(mw.size() == 1 and mw[0] == LayeredArt.tex("res://assets/portraits/morwen/face_angry.png"), "Morwen's 'shout' shows her angry bust")
+	check(LayeredArt.portrait_layers("morwen", "")[0] == LayeredArt.tex("res://assets/portraits/morwen/body.png"), "default face is the neutral body")
+	var sizes := {}
+	for f in DirAccess.get_files_at("res://assets/portraits/morwen"):
+		if f.ends_with(".png"):
+			sizes[LayeredArt.tex("res://assets/portraits/morwen/" + f).get_size()] = true
+	check(sizes.size() == 1, "all of Morwen's expressions share one canvas size")
+	for code in DB.expressions.get("codes", {}):
+		var fb := str(DB.expressions["codes"][code].get("fallback", ""))
+		check(fb == "" or DB.expressions["codes"].has(fb), "expression %s falls back to a real code" % code)
 
 
 func test_save_load() -> void:
@@ -206,6 +360,67 @@ func test_save_load() -> void:
 	check(Game.love("jax") >= 12, "relationships restored")
 	check(Game.inventory.count("moonpetal") == 3, "inventory restored")
 	check(Game.equipped("player")["upper"] == "linen_shirt", "clothing restored")
+
+
+func test_pack() -> void:
+	print("pack decorations and icons")
+	var furn: Dictionary = DB.interiors.get("furniture", {})
+	var pack := 0
+	var lit := 0
+	for fid in furn:
+		for e in furn[fid]:
+			if str(e.get("kit", "")) == "pack":
+				pack += 1
+				lit += 1 if e.has("lights") else 0
+				check(str(e.get("kind", "")) in ["floor", "flat", "hang", "wall"], "pack piece %s has a kind" % fid)
+	check(pack >= 30 and lit >= 5, "pack furniture merged (%d sprites, %d with lights)" % [pack, lit])
+	check(furn.has("bed") and furn.has("chandelier"), "pack merges into, not over, interiors.json")
+	for side in ["banner_red", "wall_lantern"]:
+		check((furn[side] as Array).size() == 2, "%s has a sprite for each back wall" % side)
+	# Every icon the library lists exists; items it covers point at their icon.
+	var lib: Dictionary = DB.icon_library
+	var missing := []
+	for group in ["items", "hud"]:
+		for k in lib.get(group, {}):
+			if Assets.texture(str(lib[group][k])) == null:
+				missing.append(lib[group][k])
+	for k in lib.get("library", {}):
+		if Assets.texture(str(lib["library"][k]["path"])) == null:
+			missing.append(k)
+	check(missing.is_empty(), "every generated icon exists %s" % [missing])
+	for iid in lib.get("items", {}):
+		check(str(DB.item(iid).get("icon", "")) == str(lib["items"][iid]), "item %s uses its rendered icon" % iid)
+	check(Assets.texture("items/herbal_tea.png").get_width() == 96, "icons are 96 px")
+	# Gems, the magic bottle and the ribbon (tools/blender/build_gems.py).
+	var gems := ["moonstone", "sky_sapphire", "verdant_emerald", "ember_ruby", "sun_topaz", "rose_quartz"]
+	for g in gems:
+		check(str(DB.item(g).get("fx", "")) == "sparkle", "%s sparkles" % g)
+	for iid in gems + ["witchlight_elixir", "starlit_dew", "silk_ribbon", "dancer_ribbon", "resonance_crystal", "resonance_charm"]:
+		var tex := Assets.texture("items/%s.png" % iid)
+		check(tex != null and tex.get_width() == 96, "%s has a rendered icon" % iid)
+	check(DB.shops["magic_shop"]["stock"].has("witchlight_elixir"), "Morwen sells witchlight elixir")
+	check(DB.shops["curio_stall"]["stock"].has("ember_ruby"), "the curio stall sells gems")
+	var icon := UI.item_icon(DB.item("moonstone"), 44)
+	check((icon.material as ShaderMaterial).get_shader_parameter("sparkle") == 1.0, "gem icons get the sparkle shader")
+	icon.free()
+	# Lights and rugs in a real room.
+	Game.new_game()
+	var w := World.new()
+	add_child(w)
+	w.load_map("tavern", Vector2i(6, 7))
+	var flames := 0
+	var rugs_ok := true
+	for o in w.objects:
+		if o.get_node_or_null("Lights") != null:
+			flames += 1
+	w.load_map("dance_hall", Vector2i(7, 8))
+	for o in w.objects:
+		if o.furniture_kind() == "flat":
+			rugs_ok = rugs_ok and o.get_parent() == w.rugs and not o.is_solid()
+	check(flames >= 3, "candles and lanterns get flames (%d)" % flames)
+	check(rugs_ok, "rugs lie on the floor layer and can be walked on")
+	w.queue_free()
+	await get_tree().process_frame
 
 
 func test_interiors() -> void:
@@ -236,7 +451,10 @@ func test_interiors() -> void:
 	for o in w.objects:
 		if o.obj_type() == "decor":
 			decor += 1
-			check(w.object_at(o.tile) == null and not w.is_walkable(o.tile), "decor blocks its tile but can't be used (%s)" % o.data["id"])
+			if o.furniture_kind() in ["flat", "hang"]:
+				check(w.object_at(o.tile) == null and w.is_walkable(o.tile), "rugs and chandeliers can be walked over (%s)" % o.data["id"])
+			else:
+				check(w.object_at(o.tile) == null and not w.is_walkable(o.tile), "decor blocks its tile but can't be used (%s)" % o.data["id"])
 		if o.obj_type() == "door":
 			door = o
 	check(decor >= 4, "witch's shop is furnished (%d pieces)" % decor)
@@ -501,6 +719,64 @@ func test_maps() -> void:
 	Game.hour = 22
 	w.load_map("dance_hall", Vector2i(7, 8))
 	check(not w.npcs.has("lirael"), "Lirael has gone home at 22:00")
+	# Homes: multi-room plan maps, rooms, routines that move between rooms.
+	w.load_map("manor", Vector2i(3, 2))
+	check(Game.current_room == "Kitchen", "manor: room under the player is tracked")
+	check(w.is_walkable(Vector2i(10, 10)), "manor: the front door opens the front wall")
+	check(not w.is_walkable(Vector2i(6, 1)), "manor: partition walls block")
+	check(w.is_walkable(Vector2i(6, 3)), "manor: doorway between kitchen and living room")
+	Game.hour = 7
+	w.load_map("manor", Vector2i(10, 9))
+	check(w.npcs.has("lirael") and str(w.room_at(w.npcs["lirael"].home).get("id", "")) == "kitchen", "Lirael has breakfast in the kitchen at 07:00")
+	Game.hour = 1
+	w.load_map("manor_up", Vector2i(11, 7))
+	check(w.npcs.has("lirael") and w.npcs["lirael"].activity == "sleep", "Lirael sleeps in her room at 01:00")
+	# Privacy: the bathroom door locks while Lirael bathes; you get bumped back.
+	Game.hour = 6
+	w.load_map("manor", Vector2i(4, 7))
+	var bath_door = w.inner_door_at(Vector2i(3, 7))
+	check(bath_door != null and w.door_occupant(bath_door) == "lirael", "bathroom door is locked while Lirael bathes")
+	w._on_player_step(Vector2i(3, 7))
+	check(w.player.tile == Vector2i(4, 7), "a locked door bumps the player back")
+	Game.hour = 12
+	w.load_map("manor", Vector2i(4, 7))
+	check(w.door_occupant(w.inner_door_at(Vector2i(3, 7))) == "", "bathroom door is free at noon")
+	var exit_obj = null
+	w.load_map("town", Vector2i(37, 8))
+	for ob in w.objects:
+		if ob.obj_type() == "exit":
+			exit_obj = ob
+	check(exit_obj != null and exit_obj.exit_dir == Vector2(1, 0), "town exit points east, off the map edge")
+	var home_bed := false
+	for o in DB.map("manor_up").get("objects", []):
+		home_bed = home_bed or (str(o.get("type", "")) == "bed" and bool(o.get("home", false)))
+	check(home_bed, "the player has a free bed at home")
+	# Every routine spot exists, is reachable ground and its room is real.
+	for cid in DB.characters:
+		for e in DB.character(str(cid)).get("routine", []):
+			var mid := str(e.get("map", ""))
+			if mid == "":
+				continue
+			check(not DB.map(mid).is_empty(), "%s routine map %s exists" % [cid, mid])
+			w.load_map(mid, Vector2i(3, 3))
+			if e.has("room"):
+				check(not w.find_room(str(e["room"])).is_empty(), "%s routine room %s/%s exists" % [cid, mid, e["room"]])
+			if e.has("x"):
+				var t := Vector2i(int(e["x"]), int(e["y"]))
+				check(w.is_walkable(t), "%s routine spot %s %s is walkable" % [cid, mid, t])
+				if e.has("room"):
+					check(World.room_rect(w.find_room(str(e["room"]))).has_point(t), "%s routine spot %s is inside %s" % [cid, t, e["room"]])
+	# The veil seals the whole East Road, not just its own tile.
+	Game.hour = 12
+	w.load_map("town", Vector2i(36, 8))
+	for t in [Vector2i(38, 7), Vector2i(38, 8), Vector2i(38, 9), Vector2i(38, 10)]:
+		check(not w.is_walkable(t), "east veil blocks %s" % t)
+	w.astar.set_point_solid(Vector2i(39, 8), false)
+	check(w.astar.get_id_path(Vector2i(36, 8), Vector2i(39, 8)).is_empty(), "the orchard exit can't be reached around the veil")
+	Game.set_flag("broken_east_veil")
+	w.load_map("town", Vector2i(36, 8))
+	check(not w.astar.get_id_path(Vector2i(36, 8), Vector2i(39, 8)).is_empty(), "the exit opens once the veil is broken")
+	Game.clear_flag("broken_east_veil")
 	# Pulse reveals hidden objects and breaks veils.
 	Game.hour = 12
 	w.load_map("town", Vector2i(37, 8))

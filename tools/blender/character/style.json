@@ -1,0 +1,157 @@
+{
+  "_doc": "House style shared by every character (tools/blender/character). Colours are sRGB hex. Change values here and rebuild/re-render to restyle the whole cast consistently.",
+  "face_targets": {
+    "_doc": "MPFB shape targets applied to every character before their own: the semi-realistic stylisation (slightly larger eyes, smaller nose and mouth, softer jaw).",
+    "nose-scale-horiz-decr": 0.4,
+    "nose-volume-decr": 0.35,
+    "nose-point-width-decr": 0.45,
+    "nose-flaring-decr": 0.4,
+    "mouth-scale-horiz-decr": 0.2,
+    "mouth-lowerlip-volume-incr": 0.5,
+    "mouth-upperlip-volume-incr": 0.3,
+    "mouth-cupidsbow-incr": 0.4
+  },
+  "face_warp": {
+    "_doc": "facewarp.py: reshapes the head beyond MPFB's slider limits (scales are factors, distances metres).",
+    "eye_scale": 1.32,
+    "eye_radius": 0.024,
+    "eye_spread": 0.006,
+    "eye_lift": 0.006,
+    "nose_scale": 0.82,
+    "nose_radius": 0.022,
+    "mouth_width": 0.88,
+    "jaw_width": 0.84,
+    "chin_drop": 0.0,
+    "lower_face_lift": 0.008
+  },
+  "toon": {
+    "threshold": 0.15,
+    "softness": 0.12,
+    "deep_threshold": 0.12,
+    "ao_strength": 0.55,
+    "terminator": 0.3,
+    "hatch_spacing_px": 5.0,
+    "hatch_width_px": 1.2,
+    "hatch_angle_deg": 82,
+    "hatch_dash_px": 16
+  },
+  "skin": {
+    "shadow_tint": "#e2b0b3",
+    "neck_shadow_tint": "#b99aab",
+    "deep_tint": "#1e1418",
+    "terminator_tint": "#ff8e86",
+    "hatch_tint": "#cf7f88",
+    "blush": "#f08f8f",
+    "freckle": "#c47a55"
+  },
+  "eye_ink": {
+    "_doc": "Drawn eye details (eyekit.py). Lengths are fractions of the eye opening width.",
+    "liner": "#1c1214",
+    "crease": "#7d4b48",
+    "upper_width": 0.075,
+    "overlap": 0.075,
+    "wing_length": 0.16,
+    "wing_angle_deg": 16,
+    "lash_count": 0,
+    "lash_length": 0.13,
+    "lash_width": 0.022,
+    "lower_start": 0.06,
+    "lower_width": 0.03,
+    "lower_lash_count": 0,
+    "lower_lash_length": 0.08,
+    "crease_height": 0.17,
+    "crease_width": 0.012
+  },
+  "eyes": {
+    "sclera": "#f1ecec",
+    "sclera_edge": "#d9cfd3",
+    "shadow_tint": "#aeb3c9",
+    "limbal": "#2b3347",
+    "pupil": "#151820",
+    "iris_scale": 1.42,
+    "lid": "#eba3a0",
+    "under_eye": "#e8a2a2"
+  },
+  "line": {
+    "color": "#2b1a1c",
+    "width_px": 2.0,
+    "silhouette_px": 4.2,
+    "crease_deg": 132,
+    "taper_end": 0.12,
+    "noise": 0.7,
+    "noise_scale": 0.2
+  },
+  "light": {
+    "key_dir": [
+      0.1,
+      0.72,
+      -0.68
+    ],
+    "key_strength": 1.0,
+    "key_angle_deg": 0.6
+  },
+  "face_fit": {
+    "_doc": "facefit.py: front-view landmarks of the reference portrait in face units (origin = between the eye centres, x to the character's left, z up, 1 = eye line to chin). Measured from the style reference.",
+    "points": {
+      "eye_inner": [
+        0.23,
+        -0.055
+      ],
+      "eye_outer": [
+        0.54,
+        0.027
+      ],
+      "eye_top": [
+        0.38,
+        0.045
+      ],
+      "eye_bottom": [
+        0.38,
+        -0.086
+      ],
+      "nose_tip": [
+        0.0,
+        -0.414
+      ],
+      "nose_wing": [
+        0.137,
+        -0.469
+      ],
+      "mouth_corner": [
+        0.248,
+        -0.664
+      ],
+      "lip_top": [
+        0.0,
+        -0.609
+      ],
+      "lip_bottom": [
+        0.0,
+        -0.746
+      ],
+      "jaw": [
+        [
+          -0.371,
+          0.609
+        ],
+        [
+          -0.566,
+          0.535
+        ],
+        [
+          -0.762,
+          0.441
+        ],
+        [
+          -0.879,
+          0.328
+        ],
+        [
+          -0.957,
+          0.176
+        ]
+      ]
+    },
+    "max_eye_scale": 1.6
+  }
+}

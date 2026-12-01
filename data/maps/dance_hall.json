@@ -1,7 +1,7 @@
 {
   "id": "dance_hall",
   "name": "Old Dance Hall",
-  "indoor": true,
+  "indoor": true, "dance_ok": true,
   "scene_background": "backgrounds/dance_hall.png",
   "room": {"w": 14, "h": 10, "floor": "wood_floor", "wall": "wall", "front_wall": "wall_low",
     "patches": [{"tile": "hall_floor", "rect": [3, 2, 8, 6]}]},
@@ -11,7 +11,7 @@
   "objects": [
     {"id": "hall_exit", "type": "door", "x": 7, "y": 9, "target": "town", "tx": 11, "ty": 26, "label": "Exit to Willowmere", "furniture": "door_x"},
     {"id": "hall_floor", "type": "dance_floor", "x": 6, "y": 5, "label": "Dance Floor"},
-    {"id": "hall_board", "type": "job", "x": 2, "y": 1, "label": "Lesson Board", "jobs": ["hall_practice", "hall_assist"], "furniture": "cabinet"},
+    {"id": "hall_board", "type": "job", "x": 2, "y": 1, "label": "Lesson Board", "jobs": ["hall_practice", "hall_assist", "chore_hall_polish"], "furniture": "cabinet"},
     {"id": "hall_chair1", "type": "decor", "x": 1, "y": 3, "furniture": "chair"},
     {"id": "hall_chair2", "type": "decor", "x": 1, "y": 4, "furniture": "chair"},
     {"id": "hall_chair3", "type": "decor", "x": 1, "y": 5, "furniture": "chair"},
@@ -26,6 +26,19 @@
       "scenes": [
         {"if": {"flag": "restored_orchard"}, "scene": "stone_bright"},
         {"if": {"flag": "stone_awakened"}, "scene": "stone_humming"}
-      ]}
+      ]},
+    {"id": "hall_rug_runner1", "type": "decor", "x": 7, "y": 8, "furniture": "rug_runner"},
+    {"id": "hall_chandelier1", "type": "decor", "x": 5, "y": 4, "furniture": "chandelier"},
+    {"id": "hall_chandelier2", "type": "decor", "x": 9, "y": 5, "furniture": "chandelier"},
+    {"id": "hall_banner_gold1", "type": "decor", "x": 4, "y": 0, "furniture": "banner_gold"},
+    {"id": "hall_banner_gold2", "type": "decor", "x": 9, "y": 0, "furniture": "banner_gold"},
+    {"id": "hall_wall_lantern1", "type": "decor", "x": 3, "y": 0, "furniture": "wall_lantern"},
+    {"id": "hall_wall_lantern2", "type": "decor", "x": 11, "y": 0, "furniture": "wall_lantern"},
+    {"id": "hall_banner_gold3", "type": "decor", "x": 0, "y": 2, "furniture": "banner_gold", "rot": 1},
+    {"id": "hall_banner_gold4", "type": "decor", "x": 0, "y": 7, "furniture": "banner_gold", "rot": 1},
+    {"id": "hall_drum1", "type": "decor", "x": 12, "y": 3, "furniture": "drum"},
+    {"id": "hall_bench1", "type": "decor", "x": 12, "y": 5, "furniture": "bench", "rot": 1},
+    {"id": "hall_amphora1", "type": "decor", "x": 1, "y": 8, "furniture": "amphora"},
+    {"id": "hall_urn1", "type": "decor", "x": 12, "y": 8, "furniture": "urn"}
   ]
 }

@@ -14,6 +14,7 @@ signal quest_updated(quest_id: String)
 signal moves_unlocked(move_ids: Array)
 signal notify(text: String)
 signal map_changed(map_id: String)
+signal room_changed(room_name: String)
 
 ## Requests handled by the main controller.
 signal scene_requested(scene_id: String)

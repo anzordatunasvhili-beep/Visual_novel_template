@@ -6,13 +6,22 @@
   "room": {"w": 8, "h": 7, "floor": "dungeon_floor", "wall": "wall_dark", "front_wall": "wall_dark_low", "door_tile": "dungeon_floor",
     "patches": [{"tile": "rune_floor", "rect": [4, 1, 2, 2]}]},
   "objects": [
+    {"id": "magic_stairs", "type": "door", "x": 4, "y": 1, "furniture": "stairs_up", "rot": 0, "target": "magic_shop_up", "tx": 6, "ty": 6, "label": "Stairs to Morwen's loft", "if_enter": {"love": {"morwen": 15}}, "locked_text": "Morwen's private rooms. You'd have to know her better to go up."},
     {"id": "magic_exit", "type": "door", "x": 4, "y": 6, "target": "town", "tx": 35, "ty": 17, "label": "Exit to Willowmere", "furniture": "door_x"},
     {"id": "magic_counter", "type": "shop", "x": 2, "y": 2, "shop": "magic_shop", "label": "Curio Shelves", "color": "#7c5aa6", "furniture": "potion_table"},
-    {"id": "magic_circle", "type": "job", "x": 5, "y": 2, "label": "Meditation Circle", "jobs": ["magic_meditate"], "color": "#a07cf0", "furniture": "basin"},
+    {"id": "magic_circle", "type": "job", "x": 5, "y": 2, "label": "Meditation Circle", "jobs": ["magic_meditate", "chore_herbs"], "color": "#a07cf0", "furniture": "basin"},
     {"id": "magic_barrel", "type": "decor", "x": 1, "y": 1, "furniture": "barrel"},
     {"id": "magic_chest", "type": "decor", "x": 6, "y": 1, "furniture": "chest"},
     {"id": "magic_crate", "type": "decor", "x": 1, "y": 5, "furniture": "crate"},
     {"id": "magic_table", "type": "decor", "x": 6, "y": 4, "furniture": "long_table", "rot": 1},
-    {"id": "magic_stool", "type": "decor", "x": 6, "y": 5, "furniture": "stool"}
+    {"id": "magic_stool", "type": "decor", "x": 6, "y": 5, "furniture": "stool"},
+    {"id": "magic_banner_purple1", "type": "decor", "x": 2, "y": 0, "furniture": "banner_purple"},
+    {"id": "magic_wall_lantern1", "type": "decor", "x": 5, "y": 0, "furniture": "wall_lantern"},
+    {"id": "magic_wall_lantern2", "type": "decor", "x": 0, "y": 3, "furniture": "wall_lantern", "rot": 1},
+    {"id": "magic_crystal_pedestal1", "type": "decor", "x": 3, "y": 1, "furniture": "crystal_pedestal"},
+    {"id": "magic_alchemy_table1", "type": "decor", "x": 6, "y": 3, "furniture": "alchemy_table", "rot": 1},
+    {"id": "magic_candles_crate1", "type": "decor", "x": 1, "y": 4, "furniture": "candles_crate"},
+    {"id": "magic_potion_shelf1", "type": "decor", "x": 2, "y": 5, "furniture": "potion_shelf"},
+    {"id": "magic_chandelier1", "type": "decor", "x": 3, "y": 4, "furniture": "chandelier"}
   ]
 }

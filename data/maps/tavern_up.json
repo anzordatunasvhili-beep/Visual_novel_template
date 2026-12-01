@@ -1,0 +1,36 @@
+{
+  "id": "tavern_up",
+  "name": "Borrik's Quarters",
+  "indoor": true,
+  "legend": {"W": "wall", "w": "wall_low", ".": "wood_floor", "s": "stone_floor", "h": "hall_floor", "c": "carpet"},
+  "rows": [
+    "WWWWWWWWWW",
+    "W.....w..w",
+    "W.....w..w",
+    "W........w",
+    "W.....w..w",
+    "W.....w..w",
+    "wwwwwwwwww"
+  ],
+  "rooms": [
+    {"id": "bedroom", "name": "Borrik's Room", "rect": [1, 1, 5, 5]},
+    {"id": "store", "name": "Storeroom", "rect": [6, 1, 3, 5]}
+  ],
+  "objects": [
+    {"id": "tavern_up_stairs", "type": "door", "x": 4, "y": 5, "furniture": "stairs_down", "rot": 0, "target": "tavern", "tx": 6, "ty": 2, "label": "Stairs down to the tavern"},
+    {"id": "door_store_6_3", "type": "inner_door", "x": 6, "y": 3, "room": "store", "label": "Storeroom door", "furniture": "door_y"},
+    {"id": "bb_bed1", "type": "decor", "x": 2, "y": 1, "furniture": "bed", "rot": 0},
+    {"id": "bb_bed2", "type": "decor", "x": 3, "y": 1, "furniture": "bed", "rot": 0},
+    {"id": "bb_wardrobe", "type": "decor", "x": 5, "y": 1, "furniture": "wardrobe", "rot": 0},
+    {"id": "bb_table", "type": "decor", "x": 1, "y": 4, "furniture": "long_table", "rot": 1},
+    {"id": "bb_wash", "type": "decor", "x": 1, "y": 2, "furniture": "washstand", "rot": 1},
+    {"id": "bb_barrel", "type": "decor", "x": 5, "y": 5, "furniture": "barrel"},
+    {"id": "bb_weapons", "type": "decor", "x": 3, "y": 0, "furniture": "weapons_pair", "rot": 0},
+    {"id": "bb_lantern", "type": "decor", "x": 0, "y": 3, "furniture": "wall_lantern", "rot": 1},
+    {"id": "bs_crates", "type": "decor", "x": 8, "y": 1, "furniture": "crate_stack", "rot": 0},
+    {"id": "bs_barrel", "type": "decor", "x": 7, "y": 1, "furniture": "barrel_oak"},
+    {"id": "bs_cask", "type": "decor", "x": 8, "y": 3, "furniture": "wine_cask", "rot": 1},
+    {"id": "bs_crate", "type": "decor", "x": 8, "y": 5, "furniture": "crate", "rot": 0},
+    {"id": "bs_barrel2", "type": "decor", "x": 7, "y": 5, "furniture": "barrel"}
+  ]
+}

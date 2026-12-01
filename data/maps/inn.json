@@ -8,7 +8,7 @@
   "objects": [
     {"id": "inn_exit", "type": "door", "x": 5, "y": 7, "target": "town", "tx": 10, "ty": 8, "label": "Exit to Willowmere", "furniture": "door_x"},
     {"id": "inn_counter", "type": "shop", "x": 2, "y": 2, "shop": "inn_counter", "label": "Pim's Counter", "furniture": "round_table"},
-    {"id": "inn_bed", "type": "bed", "x": 7, "y": 2, "label": "Your Bed", "if": {"flag": "room_rented"}, "furniture": "bed"},
+    {"id": "inn_bed", "type": "bed", "x": 7, "y": 2, "label": "Rented Bed", "furniture": "bed"},
     {"id": "inn_mirror", "type": "wardrobe", "x": 8, "y": 4, "label": "Wardrobe Mirror", "furniture": "wardrobe", "rot": 1},
     {"id": "inn_bed2", "type": "decor", "x": 8, "y": 2, "furniture": "bed_striped"},
     {"id": "inn_cabinet", "type": "decor", "x": 8, "y": 1, "furniture": "cabinet"},
@@ -16,6 +16,15 @@
     {"id": "inn_table", "type": "decor", "x": 2, "y": 5, "furniture": "round_table"},
     {"id": "inn_chair1", "type": "decor", "x": 3, "y": 5, "furniture": "chair"},
     {"id": "inn_chair2", "type": "decor", "x": 2, "y": 6, "furniture": "chair"},
-    {"id": "inn_barrel", "type": "decor", "x": 1, "y": 1, "furniture": "barrel"}
+    {"id": "inn_barrel", "type": "decor", "x": 1, "y": 1, "furniture": "barrel"},
+    {"id": "inn_banner_green1", "type": "decor", "x": 3, "y": 0, "furniture": "banner_green"},
+    {"id": "inn_wall_lantern1", "type": "decor", "x": 6, "y": 0, "furniture": "wall_lantern"},
+    {"id": "inn_wall_lantern2", "type": "decor", "x": 0, "y": 2, "furniture": "wall_lantern", "rot": 1},
+    {"id": "inn_banner_green2", "type": "decor", "x": 0, "y": 5, "furniture": "banner_green", "rot": 1},
+    {"id": "inn_iron_stove1", "type": "decor", "x": 1, "y": 3, "furniture": "iron_stove", "rot": 1},
+    {"id": "inn_chandelier1", "type": "decor", "x": 5, "y": 4, "furniture": "chandelier"},
+    {"id": "inn_vase1", "type": "decor", "x": 4, "y": 1, "furniture": "vase"},
+    {"id": "inn_reading_table1", "type": "decor", "x": 8, "y": 6, "furniture": "reading_table", "rot": 1},
+    {"id": "inn_barrel_oak1", "type": "decor", "x": 1, "y": 6, "furniture": "barrel_oak"}
   ]
 }

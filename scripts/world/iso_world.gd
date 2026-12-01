@@ -15,6 +15,7 @@ const RoadGen = preload("res://scripts/world/road_gen.gd")
 const BuildingStrip = preload("res://scripts/world/building_strip.gd")
 const Props = preload("res://scripts/world/props.gd")
 const PropSprite = preload("res://scripts/world/prop_sprite.gd")
+const UI = preload("res://scripts/ui/ui_theme.gd")
 
 signal interact_npc(char_id: String)
 signal interact_object(obj: Dictionary)
@@ -38,6 +39,7 @@ var hover_building := -1
 var prop_plan: Dictionary = {}     # trees and lamps of this map (props.gd)
 
 var ground: Node2D
+var rugs: Node2D            # flat furniture (rugs): on the floor, under everyone
 var under: Node2D
 var sort_root: Node2D
 var overlay: Node2D
@@ -56,11 +58,17 @@ var wander_t := 2.0
 var pulses: Array = []
 var floaters: Array = []      # floating combat / info text
 var triggered_areas: Dictionary = {}
+var last_step_tile := Vector2i.ZERO    # where the player stood before the current step
+
+## Activities behind a closed door: the room's door is locked while one runs.
+const PRIVATE_ACTIVITIES := ["sleep", "bathing", "washing up", "getting ready"]
 
 
 func _ready() -> void:
 	ground = Ground.new()
 	add_child(ground)
+	rugs = Node2D.new()
+	add_child(rugs)
 	under = Node2D.new()
 	under.draw.connect(_draw_under)
 	add_child(under)
@@ -68,6 +76,7 @@ func _ready() -> void:
 	sort_root.y_sort_enabled = true
 	add_child(sort_root)
 	overlay = Node2D.new()
+	UI.pixel(overlay)
 	overlay.z_index = 50
 	overlay.draw.connect(_draw_overlay)
 	add_child(overlay)
@@ -98,6 +107,8 @@ func load_map(id: String, at: Vector2i) -> void:
 	floaters.clear()
 	triggered_areas.clear()
 	for c in sort_root.get_children():
+		c.queue_free()
+	for c in rugs.get_children():
 		c.queue_free()
 	npcs.clear()
 	enemies.clear()
@@ -136,12 +147,24 @@ func load_map(id: String, at: Vector2i) -> void:
 		var obj := MapObject.new()
 		obj.data = o
 		obj.tile = Vector2i(int(o.get("x", 0)), int(o.get("y", 0)))
+		if str(o.get("type", "")) == "exit":
+			# Exits stand under a stone gateway turned across the way out.
+			obj.exit_dir = _exit_dir(obj.tile)
+			var od: Dictionary = o.duplicate()
+			od["furniture"] = str(o.get("furniture", "gate_arch"))
+			od["rot"] = 1 if obj.exit_dir.x != 0.0 else 0
+			obj.data = od
 		obj.hp = float(o.get("hp", 0))
 		obj.position = Iso.to_screen(Vector2(obj.tile))
-		sort_root.add_child(obj)
+		if obj.furniture_kind() == "flat":
+			rugs.add_child(obj)
+		else:
+			sort_root.add_child(obj)
 		objects.append(obj)
 		if obj.obj_type() == "door" and _building_at_tile(obj.tile) >= 0:
 			obj.hide_art = true   # the building sprite shows the real door
+		if obj.obj_type() == "exit":
+			obj.exit_dir = _exit_dir(obj.tile)
 	refresh_objects()
 
 	player = Actor.new()
@@ -150,9 +173,12 @@ func load_map(id: String, at: Vector2i) -> void:
 	player.speed = float(DB.cfg("player_speed", 4.0))
 	sort_root.add_child(player)
 	player.place(_nearest_walkable(at))
+	last_step_tile = player.tile
 	player.step_finished.connect(_on_player_step)
 	player.arrived.connect(_on_player_arrived)
 	Game.player_tile = player.tile
+	Game.current_room = ""
+	_update_room()
 
 	_refresh_npcs(true)
 	if not restored:
@@ -187,6 +213,13 @@ func _build_grid(def: Dictionary) -> Array:
 		for r in out:
 			for i in (r as Array).size():
 				r[i] = str(swaps.get(r[i], r[i]))
+		if def.get("indoor", false):
+			# Multi-room interiors drawn as a plan: a door in a wall opens it.
+			for o in def.get("objects", []):
+				var ox := int(o.get("x", 0))
+				var oy := int(o.get("y", 0))
+				if str(o.get("type", "")) == "door" and oy < out.size() and ox < (out[oy] as Array).size() and not DB.tile(str(out[oy][ox])).get("walkable", true):
+					out[oy][ox] = str(def.get("door_tile", "door"))
 	elif def.has("room"):
 		var room: Dictionary = def["room"]
 		var rw := int(room.get("w", 8))
@@ -211,6 +244,94 @@ func _build_grid(def: Dictionary) -> Array:
 			if str(o.get("type", "")) == "door":
 				out[int(o["y"])][int(o["x"])] = str(room.get("door_tile", "door"))
 	return out
+
+
+## The named room (from the map's "rooms") a tile is in, or {}.
+## Room: {"id", "name", "rect": [x, y, w, h]}; the first match wins.
+func room_at(t: Vector2i) -> Dictionary:
+	for r in map_def.get("rooms", []):
+		if room_rect(r).has_point(t):
+			return r
+	return {}
+
+
+static func room_rect(r: Dictionary) -> Rect2i:
+	var a: Array = r.get("rect", [0, 0, 0, 0])
+	return Rect2i(int(a[0]), int(a[1]), int(a[2]), int(a[3]))
+
+
+func find_room(id: String) -> Dictionary:
+	for r in map_def.get("rooms", []):
+		if str(r.get("id", "")) == id:
+			return r
+	return {}
+
+
+func inner_door_at(t: Vector2i) -> MapObject:
+	for obj in objects:
+		if obj.tile == t and obj.obj_type() == "inner_door":
+			return obj
+	return null
+
+
+## The character keeping a door shut: someone inside its room doing something
+## private (bathing, sleeping...), or the room's "owner" while they're in it and
+## don't yet like you as much as the door's "invite_love". "" when the door is free.
+func door_occupant(door: MapObject) -> String:
+	var rid := str(door.data.get("room", ""))
+	if rid == "":
+		return ""
+	var r := room_rect(find_room(rid))
+	for cid in npcs:
+		var a: Actor = npcs[cid]
+		if not r.has_point(a.home):
+			continue
+		if a.activity in PRIVATE_ACTIVITIES:
+			return str(cid)
+		if str(cid) == str(door.data.get("owner", "")) and Game.love(str(cid)) < int(door.data.get("invite_love", 0)):
+			return str(cid)
+	return ""
+
+
+func _activity_text(cid: String) -> String:
+	var a: Actor = npcs.get(cid, null)
+	if a == null:
+		return "busy"
+	return "asleep" if a.activity == "sleep" else a.activity
+
+
+## Doors swing open while anyone stands next to them; locked doors stay shut.
+func _update_doors() -> void:
+	for obj in objects:
+		if obj.obj_type() != "inner_door":
+			continue
+		var locked := door_occupant(obj) != ""
+		var open := false
+		if not locked:
+			open = Iso.chebyshev(player.tile, obj.tile) <= 1
+			for cid in npcs:
+				open = open or Iso.chebyshev((npcs[cid] as Actor).tile, obj.tile) <= 1
+		if open != obj.door_open or locked != obj.door_locked:
+			obj.door_open = open
+			obj.door_locked = locked
+			obj.refresh_look()
+
+
+## Which way an exit leads: off the nearest map edge.
+func _exit_dir(t: Vector2i) -> Vector2:
+	var d := {Vector2(-1, 0): t.x, Vector2(1, 0): w - 1 - t.x, Vector2(0, -1): t.y, Vector2(0, 1): h - 1 - t.y}
+	var best := Vector2(1, 0)
+	for k in d:
+		if int(d[k]) < int(d[best]):
+			best = k
+	return best
+
+
+func _update_room() -> void:
+	var name := str(room_at(player.tile).get("name", "")) if player != null else ""
+	if name != Game.current_room:
+		Game.current_room = name
+		Events.room_changed.emit(name)
 
 
 func _run_enter_triggers() -> void:
@@ -264,8 +385,10 @@ func _recompute_solid() -> void:
 		for x in w:
 			astar.set_point_solid(Vector2i(x, y), base_solid.has(Vector2i(x, y)))
 	for obj in objects:
-		if obj.active and obj.is_solid() and _in_bounds(obj.tile):
-			astar.set_point_solid(obj.tile, true)
+		if obj.active and obj.is_solid():
+			for t in obj.blocked_tiles():
+				if _in_bounds(t):
+					astar.set_point_solid(t, true)
 
 
 func object_at(t: Vector2i) -> MapObject:
@@ -306,27 +429,48 @@ func _refresh_npcs(instant: bool) -> void:
 		var t := routine_target(str(cid))
 		var here := not t.is_empty() and str(t["map"]) == map_id
 		if here:
-			var target := _nearest_walkable(Vector2i(int(t.get("x", 0)), int(t.get("y", 0))))
-			if npcs.has(cid):
-				var a: Actor = npcs[cid]
-				a.home = target
-				a.wander_radius = int(t.get("wander", 1))
-				_walk(a, target)
+			var spot := _routine_spot(t)
+			var target := _nearest_walkable(spot)
+			var area := room_rect(find_room(str(t["room"]))) if t.has("room") else Rect2i()
+			var a: Actor = npcs.get(cid, null)
+			var fresh := a == null
+			if fresh:
+				a = Actor.new()
+				a.char_id = str(cid)
+				a.kind = "npc"
+				a.speed = float(DB.cfg("npc_speed", 2.2))
+				sort_root.add_child(a)
+				npcs[cid] = a
+			a.home = target
+			a.wander_rect = area
+			a.activity = str(t.get("activity", ""))
+			a.wander_radius = 0 if a.activity == "sleep" else int(t.get("wander", 1))
+			if fresh:
+				a.place(target)
 			else:
-				var a2 := Actor.new()
-				a2.char_id = str(cid)
-				a2.kind = "npc"
-				a2.speed = float(DB.cfg("npc_speed", 2.2))
-				a2.home = target
-				a2.wander_radius = int(t.get("wander", 1))
-				sort_root.add_child(a2)
-				a2.place(target)
-				npcs[cid] = a2
+				_walk(a, target)
+			a.queue_redraw()
 		elif npcs.has(cid):
 			if pending == npcs[cid]:
 				pending = null
 			npcs[cid].queue_free()
 			npcs.erase(cid)
+
+
+## Where a routine entry puts its character: its x/y, else the middle of its
+## room ("at": an object id overrides both: the free tile next to that object).
+func _routine_spot(t: Dictionary) -> Vector2i:
+	if t.has("at"):
+		for o in objects:
+			if str(o.data.get("id", "")) == str(t["at"]):
+				return o.tile
+	if t.has("x"):
+		return Vector2i(int(t.get("x", 0)), int(t.get("y", 0)))
+	if t.has("room"):
+		var r := room_rect(find_room(str(t["room"])))
+		if r.has_area():
+			return r.position + r.size / 2
+	return Vector2i.ZERO
 
 
 func _spawn_enemies() -> void:
@@ -505,7 +649,24 @@ func _on_player_arrived(t: Vector2i) -> void:
 
 
 func _on_player_step(t: Vector2i) -> void:
+	var door := inner_door_at(t)
+	if door != null:
+		var who := door_occupant(door)
+		if who != "":
+			# Someone wants privacy: bump back out of the doorway.
+			player.stop()
+			pending = null
+			player.place(last_step_tile)
+			Game.player_tile = last_step_tile
+			var a: Actor = npcs[who]
+			if a.activity in PRIVATE_ACTIVITIES:
+				Events.notify.emit("*knock knock*  \"Occupied!\"  %s is %s." % [DB.char_name(who), _activity_text(who)])
+			else:
+				Events.notify.emit("%s: \"This is my room. Knock first — and don't expect to be let in yet.\"" % DB.char_name(who))
+			return
+	last_step_tile = t
 	Game.player_tile = t
+	_update_room()
 	var obj := object_at(t)
 	if obj != null and obj.obj_type() in ["door", "exit"]:
 		player.stop()
@@ -548,6 +709,7 @@ func _process(delta: float) -> void:
 	_update_building_fade(delta)
 	_npc_wander(delta)
 	_enemy_ai(delta)
+	_update_doors()
 	for p in pulses:
 		p["t"] = float(p["t"]) + delta
 	pulses = pulses.filter(func(p): return float(p["t"]) < 0.8)
@@ -629,6 +791,8 @@ func _npc_wander(delta: float) -> void:
 		return
 	var r := a.wander_radius
 	var t := a.home + Vector2i(randi_range(-r, r), randi_range(-r, r))
+	if a.wander_rect.has_area() and not a.wander_rect.has_point(t):
+		return
 	if is_walkable(t) and Iso.chebyshev(t, player.tile) > 0:
 		_walk(a, t)
 
@@ -781,7 +945,8 @@ func _prop_blocked(def: Dictionary, at: Vector2i) -> Dictionary:
 			if DB.tile(str(grid[y][x])).get("footprint", false):
 				mark.call(Vector2i(x, y), 1)
 	for o in def.get("objects", []):
-		mark.call(Vector2i(int(o.get("x", 0)), int(o.get("y", 0))), 1)
+		# Exits keep a wider clearing so trees never hide them.
+		mark.call(Vector2i(int(o.get("x", 0)), int(o.get("y", 0))), 2 if str(o.get("type", "")) == "exit" else 1)
 	for e in def.get("enemies", []):
 		mark.call(Vector2i(int(e.get("x", 0)), int(e.get("y", 0))), int(e.get("radius", 1)))
 	for cid in DB.characters:
@@ -956,13 +1121,28 @@ func _sign_pos(b: Dictionary) -> Vector2:
 	return Iso.to_screen(Vector2(d.x, d.y + 0.5)) + Vector2(0, -88)
 
 
+var _sign_styles := {}
+
+
+## A name tag from the pixel UI kit (navy for buildings, cream for places).
+func _draw_tag(font: Font, text: String, p: Vector2, kind: String, size: int, col: Color) -> Rect2:
+	if not _sign_styles.has(kind):
+		_sign_styles[kind] = UI.style(kind, 0)
+	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var h := float(size) + 16.0
+	var box := Rect2(p.x - tw * 0.5 - 20, p.y - h * 0.5, tw + 40, h)
+	overlay.draw_style_box(_sign_styles[kind], box)
+	# Baseline so the glyphs' cap height sits in the middle of the tag.
+	var asc := font.get_ascent(size)
+	var desc := font.get_descent(size)
+	var base := box.get_center().y + (asc - desc) * 0.5
+	overlay.draw_string(font, Vector2(p.x - tw * 0.5, base), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+	return box
+
+
 func _draw_sign(font: Font, text: String, p: Vector2) -> void:
-	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-	var box := Rect2(p.x - tw * 0.5 - 8, p.y - 15, tw + 16, 21)
-	overlay.draw_rect(box, Color(0.12, 0.08, 0.1, 0.88))
-	overlay.draw_rect(box, Color(1.0, 0.86, 0.48, 0.9), false, 1.5)
-	overlay.draw_line(Vector2(p.x, box.end.y), Vector2(p.x, box.end.y + 8), Color(1.0, 0.86, 0.48, 0.9), 1.5)
-	overlay.draw_string(font, Vector2(p.x - tw * 0.5, p.y + 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#fff3d6"))
+	var box := _draw_tag(font, text, p, "tag_navy", 15, UI.LIGHT)
+	overlay.draw_line(Vector2(p.x, box.end.y), Vector2(p.x, box.end.y + 8), Color("#fdd179"), 2.0)
 
 
 func _update_tint() -> void:
@@ -1005,7 +1185,7 @@ func _draw_under() -> void:
 
 
 func _draw_overlay() -> void:
-	var font := ThemeDB.fallback_font
+	var font: Font = UI.font() if UI.font() != null else ThemeDB.fallback_font
 	var skip := {}
 	for b in buildings_live:
 		for li in b["label_ids"]:
@@ -1026,9 +1206,10 @@ func _draw_overlay() -> void:
 				lift = maxf(lift, lp.y - float(bt["top"]) + 6.0)
 		var p := lp + Vector2(0, -lift)
 		var text := str(l.get("text", ""))
-		var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		overlay.draw_rect(Rect2(p.x - tw * 0.5 - 6, p.y - 13, tw + 12, 18), Color(0.1, 0.07, 0.12, 0.7))
-		overlay.draw_string(font, Vector2(p.x - tw * 0.5, p.y + 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#f3e9d2"))
+		_draw_tag(font, text, p, "tag_cream", 14, UI.INK)
+	for obj in objects:
+		if obj.obj_type() == "exit" and obj.active:
+			_draw_exit_marker(font, obj)
 	for p in pulses:
 		var t := float(p["t"]) / 0.8
 		var r := float(p["r"]) * t
@@ -1042,6 +1223,31 @@ func _draw_overlay() -> void:
 	for f in floaters:
 		var ft := float(f["t"])
 		overlay.draw_string(font, Vector2(f["pos"]) + Vector2(-40, -40 - ft * 30), str(f["text"]), HORIZONTAL_ALIGNMENT_CENTER, 80, 13, Color(f["color"], 1.0 - ft / 1.4))
+
+
+## Always-on-top marker for a map exit: a destination tag with an arrow that
+## points the way out, bobbing gently, so trees and buildings can't hide it.
+func _draw_exit_marker(font: Font, obj: MapObject) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var base := Iso.to_screen(Vector2(obj.tile)) + Vector2(0, -104 + sin(t * 2.4) * 3.0)
+	var box := _draw_tag(font, obj.label(), base, "tag_navy", 14, UI.LIGHT)
+	var sd := Iso.to_screen(obj.exit_dir).normalized()
+	var side := 1.0 if sd.x >= 0.0 else -1.0
+	var c := Vector2(box.end.x + 14.0 if side > 0 else box.position.x - 14.0, box.get_center().y)
+	c += sd * (2.0 + sin(t * 4.0) * 2.0)
+	var nrm := Vector2(-sd.y, sd.x)
+	# Arrow: a shaft and a head, outlined in ink like the UI kit.
+	var tail := c - sd * 9.0
+	var neck := c + sd * 3.0
+	var tip := c + sd * 13.0
+	var head := PackedVector2Array([tip, neck + nrm * 8.0, neck - nrm * 8.0])
+	overlay.draw_line(tail, neck, UI.INK, 7.0)
+	var ring := head.duplicate()
+	ring.append(head[0])
+	overlay.draw_colored_polygon(head, Color("#fdd179"))
+	overlay.draw_polyline(ring, UI.INK, 2.0)
+	overlay.draw_line(tail, neck + sd * 1.0, Color("#fdd179"), 3.5)
+	overlay.draw_line(Vector2(base.x, box.end.y), Vector2(base.x, box.end.y + 10), Color("#fdd179"), 2.0)
 
 
 func _float_text(text: String, pos: Vector2, col: Color) -> void:

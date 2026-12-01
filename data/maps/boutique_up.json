@@ -1,0 +1,34 @@
+{
+  "id": "boutique_up",
+  "name": "Celine's Apartment",
+  "indoor": true,
+  "legend": {"W": "wall", "w": "wall_low", ".": "wood_floor", "s": "stone_floor", "h": "hall_floor", "c": "carpet"},
+  "rows": [
+    "WWWWWWWWW",
+    "W....wssw",
+    "W....wssw",
+    "W.......w",
+    "W....wssw",
+    "W....wssw",
+    "wwwwwwwww"
+  ],
+  "rooms": [
+    {"id": "bedroom", "name": "Bedroom", "rect": [1, 1, 4, 5]},
+    {"id": "bath", "name": "Bath", "rect": [5, 1, 3, 5]}
+  ],
+  "objects": [
+    {"id": "boutique_up_stairs", "type": "door", "x": 4, "y": 5, "furniture": "stairs_down", "rot": 0, "target": "boutique", "tx": 3, "ty": 1, "label": "Stairs down to the boutique"},
+    {"id": "door_bath_5_3", "type": "inner_door", "x": 5, "y": 3, "room": "bath", "label": "Bath door", "furniture": "door_y"},
+    {"id": "cb_bed", "type": "decor", "x": 2, "y": 1, "furniture": "bed", "rot": 0},
+    {"id": "cb_vanity", "type": "decor", "x": 4, "y": 1, "furniture": "vanity", "rot": 0},
+    {"id": "cb_wardrobe", "type": "decor", "x": 1, "y": 3, "furniture": "wardrobe", "rot": 1},
+    {"id": "cb_sofa", "type": "decor", "x": 1, "y": 5, "furniture": "sofa", "rot": 1},
+    {"id": "cb_rug", "type": "decor", "x": 3, "y": 3, "furniture": "rug_round"},
+    {"id": "cb_banner", "type": "decor", "x": 3, "y": 0, "furniture": "banner_purple", "rot": 0},
+    {"id": "cb_lantern", "type": "decor", "x": 0, "y": 2, "furniture": "wall_lantern", "rot": 1},
+    {"id": "cw_wash", "type": "decor", "x": 6, "y": 1, "furniture": "washstand", "rot": 0},
+    {"id": "cw_tub", "type": "decor", "x": 7, "y": 1, "furniture": "bathtub", "rot": 0},
+    {"id": "cw_privy", "type": "decor", "x": 7, "y": 5, "furniture": "privy", "rot": 1},
+    {"id": "cw_plant", "type": "decor", "x": 7, "y": 4, "furniture": "plant"}
+  ]
+}

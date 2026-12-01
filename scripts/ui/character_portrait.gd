@@ -49,6 +49,7 @@ func _draw() -> void:
 		CharacterArt.draw_token(self, char_id, size * 0.5, r)
 	else:
 		var r := Rect2(Vector2.ZERO, size)
-		if DB.character(char_id).get("portrait_bust", false) and CharacterArt.portrait_texture(char_id) != null:
+		# Bust art ("portrait_bust": true) ends just under the dialogue box top.
+		if DB.character(char_id).get("portrait_bust", false):
 			r.size.y *= bust_bottom
 		CharacterArt.draw_portrait(self, r, char_id, expression, face_toward)

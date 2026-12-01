@@ -1,0 +1,25 @@
+{
+  "id": "bakery_up",
+  "name": "Hilda's Room",
+  "indoor": true,
+  "legend": {"W": "wall", "w": "wall_low", ".": "wood_floor", "s": "stone_floor", "h": "hall_floor", "c": "carpet"},
+  "rows": [
+    "WWWWWWW",
+    "W.....w",
+    "W.....w",
+    "W.....w",
+    "W.....w",
+    "wwwwwww"
+  ],
+  "objects": [
+    {"id": "bakery_up_stairs", "type": "door", "x": 5, "y": 4, "furniture": "stairs_down", "rot": 0, "target": "bakery", "tx": 1, "ty": 3, "label": "Stairs down to the bakery"},
+    {"id": "hb_bed", "type": "decor", "x": 2, "y": 1, "furniture": "bed", "rot": 0},
+    {"id": "hb_dresser", "type": "decor", "x": 4, "y": 1, "furniture": "dresser", "rot": 0},
+    {"id": "hb_wash", "type": "decor", "x": 5, "y": 1, "furniture": "washstand", "rot": 0},
+    {"id": "hb_chair", "type": "decor", "x": 1, "y": 3, "furniture": "armchair", "rot": 1},
+    {"id": "hb_rug", "type": "decor", "x": 3, "y": 3, "furniture": "rug_round"},
+    {"id": "hb_plant", "type": "decor", "x": 1, "y": 4, "furniture": "plant"},
+    {"id": "hb_banner", "type": "decor", "x": 3, "y": 0, "furniture": "banner_gold", "rot": 0},
+    {"id": "hb_lantern", "type": "decor", "x": 0, "y": 2, "furniture": "wall_lantern", "rot": 1}
+  ]
+}

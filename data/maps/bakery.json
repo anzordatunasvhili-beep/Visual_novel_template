@@ -5,13 +5,23 @@
   "scene_background": "backgrounds/bakery.png",
   "room": {"w": 8, "h": 7, "floor": "stone_floor", "wall": "wall", "front_wall": "wall_low", "door_tile": "stone_floor"},
   "objects": [
+    {"id": "bakery_stairs", "type": "door", "x": 1, "y": 2, "furniture": "stairs_up", "rot": 1, "target": "bakery_up", "tx": 4, "ty": 4, "label": "Stairs to Hilda's room", "if_enter": {"love": {"hilda": 15}}, "locked_text": "Hilda's room is upstairs. Not without an invitation."},
     {"id": "bakery_exit", "type": "door", "x": 4, "y": 6, "target": "town", "tx": 23, "ty": 8, "label": "Exit to Willowmere", "furniture": "door_x"},
     {"id": "bakery_counter", "type": "shop", "x": 2, "y": 2, "shop": "bakery", "label": "Bread Counter", "furniture": "bread_table"},
-    {"id": "bakery_oven", "type": "job", "x": 5, "y": 1, "label": "Ovens", "jobs": ["bakery_bake", "bakery_deliver"], "color": "#b5562f", "furniture": "stove"},
+    {"id": "bakery_oven", "type": "job", "x": 5, "y": 1, "label": "Ovens", "jobs": ["bakery_bake", "bakery_deliver", "chore_bakery_sweep"], "color": "#b5562f", "furniture": "stove"},
     {"id": "bakery_oven2", "type": "decor", "x": 4, "y": 1, "furniture": "stove"},
     {"id": "bakery_barrel", "type": "decor", "x": 1, "y": 5, "furniture": "barrel"},
     {"id": "bakery_crate1", "type": "decor", "x": 6, "y": 4, "furniture": "crate"},
     {"id": "bakery_crate2", "type": "decor", "x": 6, "y": 5, "furniture": "crate", "rot": 1},
-    {"id": "bakery_cabinet", "type": "decor", "x": 1, "y": 1, "furniture": "cabinet"}
+    {"id": "bakery_cabinet", "type": "decor", "x": 1, "y": 1, "furniture": "cabinet"},
+    {"id": "bakery_wall_lantern1", "type": "decor", "x": 2, "y": 0, "furniture": "wall_lantern"},
+    {"id": "bakery_banner_gold1", "type": "decor", "x": 6, "y": 0, "furniture": "banner_gold"},
+    {"id": "bakery_banner_gold2", "type": "decor", "x": 0, "y": 3, "furniture": "banner_gold", "rot": 1},
+    {"id": "bakery_jug1", "type": "decor", "x": 2, "y": 1, "furniture": "jug"},
+    {"id": "bakery_urn1", "type": "decor", "x": 3, "y": 1, "furniture": "urn"},
+    {"id": "bakery_pottery1", "type": "decor", "x": 1, "y": 4, "furniture": "pottery", "rot": 1},
+    {"id": "bakery_side_table1", "type": "decor", "x": 6, "y": 2, "furniture": "side_table", "rot": 1},
+    {"id": "bakery_stool_round1", "type": "decor", "x": 5, "y": 3, "furniture": "stool_round"},
+    {"id": "bakery_chandelier1", "type": "decor", "x": 4, "y": 3, "furniture": "chandelier"}
   ]
 }

@@ -9,6 +9,7 @@ const DanceSession = preload("res://scripts/dance/dance_session.gd")
 const CharacterPortrait = preload("res://scripts/ui/character_portrait.gd")
 const WardrobePanel = preload("res://scripts/ui/wardrobe_panel.gd")
 const ChoicePanel = preload("res://scripts/ui/choice_panel.gd")
+const DanceStage = preload("res://scripts/scenes/dance_stage.gd")
 
 signal finished(summary: Dictionary)
 
@@ -18,8 +19,7 @@ var selected := ""
 var _timing_params: Dictionary = {}
 
 var _bg: Control
-var _player_portrait: CharacterPortrait
-var _partner_portrait: Control
+var _stage: DanceStage
 var _title: Label
 var _step_l: Label
 var _harmony: ProgressBar
@@ -111,8 +111,13 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var map_def: Dictionary = DB.map(session.venue)
-	_bg = Assets.make_visual(str(config.get("background", map_def.get("scene_background", ""))),
-		"%s — Dance Scene" % map_def.get("name", session.venue))
+	var bg_path := str(config.get("background", map_def.get("scene_background", "")))
+	if Assets.exists(bg_path):
+		_bg = Assets.make_visual(bg_path, "%s — Dance Scene" % map_def.get("name", session.venue))
+	else:
+		var plain := ColorRect.new()     # no background art yet: a quiet backdrop
+		plain.color = Color("#2a2433")
+		_bg = plain
 	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_bg)
 	var dim := ColorRect.new()
@@ -121,15 +126,10 @@ func _ready() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 
-	_player_portrait = CharacterPortrait.new("player")
-	_anchor(_player_portrait, 0.0, 0.26, 0.1, 0.8)
-	add_child(_player_portrait)
-	if session.partner != "":
-		_partner_portrait = CharacterPortrait.new(session.partner)
-	else:
-		_partner_portrait = Assets.make_visual(str(DB.cfg("dance", {}).get("audience_image", "")), "Audience", "placeholder crowd")
-	_anchor(_partner_portrait, 0.74, 1.0, 0.1, 0.8)
-	add_child(_partner_portrait)
+	# The dancers, animated together on the right (layered art: bodies + worn clothes).
+	_stage = DanceStage.new([session.partner, "player"] if session.partner != "" else ["player"])
+	_anchor(_stage, 0.565, 0.99, 0.02, 0.79)
+	add_child(_stage)
 
 	_build_top()
 	_build_move_list()
@@ -138,7 +138,7 @@ func _ready() -> void:
 	_build_actions()
 
 	_timing = TimingBar.new()
-	_anchor(_timing, 0.27, 0.73, 0.38, 0.6)
+	_anchor(_timing, 0.02, 0.55, 0.38, 0.6)
 	_timing.visible = false
 	_timing.hit.connect(_on_hit)
 	add_child(_timing)
@@ -147,7 +147,7 @@ func _ready() -> void:
 	_grade.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_grade.add_theme_color_override("font_outline_color", Color.BLACK)
 	_grade.add_theme_constant_override("outline_size", 10)
-	_anchor(_grade, 0.27, 0.73, 0.26, 0.36)
+	_anchor(_grade, 0.02, 0.55, 0.26, 0.36)
 	_grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_grade)
 
@@ -170,14 +170,15 @@ func _anchor(c: Control, l: float, r: float, t: float, b: float) -> void:
 
 func _panel(l: float, r: float, t: float, b: float) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UI.box(Color(0.12, 0.09, 0.15, 0.9), UI.BORDER, 1, 10, 10))
+	p.add_theme_stylebox_override("panel", UI.style("panel_page", 10))
+	UI.pixel(p)
 	_anchor(p, l, r, t, b)
 	add_child(p)
 	return p
 
 
 func _build_top() -> void:
-	var p := _panel(0.27, 0.73, 0.01, 0.19)
+	var p := _panel(0.02, 0.555, 0.02, 0.19)
 	var v := VBoxContainer.new()
 	p.add_child(v)
 	var row := HBoxContainer.new()
@@ -214,7 +215,7 @@ func _build_top() -> void:
 
 
 func _build_move_list() -> void:
-	var p := _panel(0.27, 0.485, 0.2, 0.72)
+	var p := _panel(0.02, 0.28, 0.2, 0.72)
 	var v := VBoxContainer.new()
 	p.add_child(v)
 	v.add_child(UI.label("Dance movements", 16, UI.ACCENT))
@@ -228,7 +229,7 @@ func _build_move_list() -> void:
 
 
 func _build_preview() -> void:
-	_preview = _panel(0.495, 0.73, 0.2, 0.72)
+	_preview = _panel(0.29, 0.555, 0.2, 0.72)
 	_preview_body = VBoxContainer.new()
 	_preview_body.add_theme_constant_override("separation", 4)
 	_preview.add_child(_preview_body)
@@ -250,9 +251,9 @@ func _build_actions() -> void:
 	_actions = HBoxContainer.new()
 	_actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	_actions.add_theme_constant_override("separation", 8)
-	_anchor(_actions, 0.2, 0.8, 0.73, 0.8)
+	_anchor(_actions, 0.02, 0.555, 0.73, 0.8)
 	add_child(_actions)
-	_actions.add_child(UI.label("Style:", 15))
+	_actions.add_child(UI.label("Style:", 15, UI.LIGHT))
 	_style_ob = OptionButton.new()
 	_style_ob.item_selected.connect(_on_style_selected)
 	_actions.add_child(_style_ob)
@@ -299,7 +300,10 @@ func _refresh() -> void:
 		var unlocked := Game.is_move_unlocked(mid)
 		var b := Button.new()
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.text = ("%s" % m.get("name", mid)) if unlocked else "🔒 %s" % m.get("name", mid)
+		b.theme_type_variation = "ListButton"
+		b.text = str(m.get("name", mid))
+		if not unlocked:
+			b.icon = UI.tex("icon_lock")
 		b.text += "  · %s" % str(m.get("category", "")).capitalize()
 		b.tooltip_text = reason if reason != "" else str(m.get("description", ""))
 		if reason != "":
@@ -322,9 +326,12 @@ func _show_preview(mid: String) -> void:
 	_preview.visible = true
 	UI.clear(_preview_body)
 	_preview_body.add_child(UI.label("Dance movement: %s" % m.get("name", mid), 17, UI.ACCENT))
-	var vis := Assets.make_visual(str(m.get("preview", "")), str(m.get("name", mid)), "dance preview")
-	vis.custom_minimum_size = Vector2(0, 120)
-	_preview_body.add_child(vis)
+	# The stage previews the move; a preview video/image is shown too if one exists.
+	_stage.play(mid)
+	if Assets.exists(str(m.get("preview", ""))):
+		var vis := Assets.make_visual(str(m.get("preview", "")), str(m.get("name", mid)), "dance preview")
+		vis.custom_minimum_size = Vector2(0, 120)
+		_preview_body.add_child(vis)
 	var d := UI.label(str(m.get("description", "")), 13)
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_preview_body.add_child(d)
@@ -350,7 +357,7 @@ func _show_preview(mid: String) -> void:
 	_preview_body.add_child(UI.label(info, 13, UI.MUTED))
 	var reason := session.check_move(mid)
 	if reason != "":
-		var rl := UI.label(reason, 13, Color("#e07a7a"))
+		var rl := UI.label(reason, 13, UI.BAD)
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD
 		_preview_body.add_child(rl)
 	var row := HBoxContainer.new()
@@ -362,6 +369,7 @@ func _show_preview(mid: String) -> void:
 
 func _close_preview() -> void:
 	selected = ""
+	_stage.play("idle")
 	_preview.visible = false
 	_refresh()
 
@@ -376,6 +384,7 @@ func _perform() -> void:
 	_timing_params = session.timing_params(selected)
 	_preview.visible = false
 	_actions.visible = false
+	_stage.play(selected)
 	_timing.start(_timing_params, str(DB.move(selected).get("name", selected)))
 
 
@@ -387,10 +396,12 @@ func _on_hit(offset: float) -> void:
 	var tw := create_tween()
 	tw.tween_interval(0.7)
 	tw.tween_property(_grade, "modulate:a", 0.0, 0.4)
-	var bounce: Control = _partner_portrait if grade != "miss" else _player_portrait
+	if grade == "miss":
+		_stage.play(selected, false, "miss")
+	_stage.pivot_offset = _stage.size * 0.5
 	var t2 := create_tween()
-	t2.tween_property(bounce, "position:y", bounce.position.y - 14, 0.12)
-	t2.tween_property(bounce, "position:y", bounce.position.y, 0.18)
+	t2.tween_property(_stage, "scale", Vector2(1.03, 1.03) if grade != "miss" else Vector2(0.98, 0.98), 0.12)
+	t2.tween_property(_stage, "scale", Vector2.ONE, 0.2)
 	var extra := ""
 	if float(step["flow"]) > 1.05:
 		extra = "  (flow bonus)"
@@ -398,6 +409,7 @@ func _on_hit(offset: float) -> void:
 		extra = "  (repetitive)"
 	_say(session.partner if session.partner != "" else "narrator", str(step["reaction"]) + extra)
 	await get_tree().create_timer(0.6).timeout
+	_stage.play("idle")
 	_timing.visible = false
 	_actions.visible = true
 	selected = ""
@@ -471,30 +483,114 @@ func _show_results(summary: Dictionary) -> void:
 	_preview.visible = false
 	_actions.visible = false
 	_timing.visible = false
-	_results = _panel(0.3, 0.7, 0.15, 0.78)
+	var dim := ColorRect.new()
+	dim.color = Color(0.05, 0.04, 0.08, 0.55)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	_results = PanelContainer.new()
+	_results.add_theme_stylebox_override("panel", UI.style("panel_page", 18))
+	UI.pixel(_results)
+	_results.custom_minimum_size = Vector2(560, 0)
+	center.add_child(_results)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", 12)
 	_results.add_child(v)
-	v.add_child(UI.label("Dance complete", 22, UI.ACCENT))
-	var big := UI.label("Rank %s" % summary["rank"], 48, UI.ACCENT)
+	var rank := str(summary["rank"])
+	var rank_i := maxi(0, ["D", "C", "B", "A", "S"].find(rank))
+
+	var hb := CenterContainer.new()
+	v.add_child(hb)
+	hb.add_child(UI.banner("Dance Complete", "navy", 20))
+	var st_name := str(DB.style(session.style).get("name", session.style))
+	var sub := UI.label(st_name + (" with " + DB.char_name(session.partner) if session.partner != "" else " - solo"), 15, UI.MUTED)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(sub)
+
+	# Rank medal: the letter in a frame, five stars under it.
+	var mc := CenterContainer.new()
+	v.add_child(mc)
+	var medal := UI.paper("panel_frame", 10)
+	medal.custom_minimum_size = Vector2(150, 0)
+	mc.add_child(medal)
+	var mv := VBoxContainer.new()
+	mv.add_theme_constant_override("separation", 2)
+	medal.add_child(mv)
+	var big := UI.label(rank, 64, [UI.MUTED, UI.TEXT, UI.ACCENT, UI.GOLD, UI.LOVE][rank_i])
 	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(big)
-	v.add_child(UI.label("Movements: %d   Score: %d   Harmony: %d" % [summary["steps"], summary["score"], int(session.harmony)], 15))
+	big.add_theme_color_override("font_outline_color", UI.INK)
+	big.add_theme_constant_override("outline_size", 6)
+	mv.add_child(big)
+	var stars := HBoxContainer.new()
+	stars.alignment = BoxContainer.ALIGNMENT_CENTER
+	stars.add_theme_constant_override("separation", 2)
+	mv.add_child(stars)
+	for k in 5:
+		stars.add_child(UI.icon("star" if k <= rank_i else "star_dark", 20))
+	var words := ["Clumsy", "Decent", "Graceful", "Brilliant", "Breathtaking"]
+	var wl := UI.label(words[rank_i], 14, UI.MUTED)
+	wl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mv.add_child(wl)
+
+	# Numbers as three small cards.
+	var nums := HBoxContainer.new()
+	nums.add_theme_constant_override("separation", 8)
+	v.add_child(nums)
+	for pair in [["Movements", str(summary["steps"])], ["Score", str(summary["score"])], ["Harmony", str(int(session.harmony))]]:
+		var c := UI.paper("panel_card", 8)
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nums.add_child(c)
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 0)
+		c.add_child(cv)
+		var n := UI.label(pair[1], 24, UI.TEXT)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cv.add_child(n)
+		var l := UI.label(pair[0], 13, UI.MUTED)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cv.add_child(l)
+
+	# Partner: how they feel about it.
 	if session.partner != "":
-		v.add_child(UI.label("%s — Love %+d   Obedience %+d" % [DB.char_name(session.partner), summary["love"], summary["obedience"]], 16, UI.LOVE))
-	var xp_parts: Array = []
-	for s in summary["xp"]:
-		xp_parts.append("%s +%d" % [DB.stat_name(str(s)), int(summary["xp"][s])])
-	if not xp_parts.is_empty():
-		var xl := UI.label("Experience: " + ", ".join(xp_parts), 14, UI.MUTED)
-		xl.autowrap_mode = TextServer.AUTOWRAP_WORD
-		v.add_child(xl)
-	if int(summary["pay"]) > 0:
-		v.add_child(UI.label("Earned %d coins from the audience." % summary["pay"], 16, Color("#ffd36b")))
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(spacer)
-	v.add_child(UI.button("Continue", func(): finished.emit(summary)))
+		var pc := UI.paper("panel_card", 8)
+		v.add_child(pc)
+		var ph := HBoxContainer.new()
+		ph.add_theme_constant_override("separation", 10)
+		pc.add_child(ph)
+		var tok := CharacterPortrait.new(session.partner, true)
+		tok.custom_minimum_size = Vector2(44, 44)
+		ph.add_child(tok)
+		var nl2 := UI.label(DB.char_name(session.partner), 17, UI.TEXT)
+		nl2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nl2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ph.add_child(nl2)
+		var lv := int(summary["love"])
+		var ob := int(summary["obedience"])
+		ph.add_child(UI.icon("heart" if lv >= 0 else "heart_pale", 22))
+		ph.add_child(UI.chip("Love %+d" % lv, "pill_cream", UI.LOVE if lv >= 0 else UI.BAD, 14))
+		ph.add_child(UI.chip("Obedience %+d" % ob, "pill_cream", UI.OBEDIENCE if ob >= 0 else UI.BAD, 14))
+
+	# Experience and earnings.
+	if not (summary["xp"] as Dictionary).is_empty() or int(summary["pay"]) > 0:
+		var xf := HFlowContainer.new()
+		xf.alignment = FlowContainer.ALIGNMENT_CENTER
+		xf.add_theme_constant_override("h_separation", 6)
+		xf.add_theme_constant_override("v_separation", 6)
+		v.add_child(xf)
+		for s in summary["xp"]:
+			xf.add_child(UI.chip("%s +%d" % [DB.stat_name(str(s)), int(summary["xp"][s])], "pill_navy", UI.LIGHT, 13))
+		if int(summary["pay"]) > 0:
+			var coin := HBoxContainer.new()
+			coin.add_theme_constant_override("separation", 4)
+			coin.add_child(UI.icon("coin", 20))
+			coin.add_child(UI.label("+%d coins" % int(summary["pay"]), 15, UI.GOLD))
+			xf.add_child(coin)
+
+	var go := UI.button("Continue", func(): finished.emit(summary))
+	go.custom_minimum_size.y = 40
+	v.add_child(go)
 
 
 func _say(who: String, text: String) -> void:

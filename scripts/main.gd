@@ -16,6 +16,7 @@ const WardrobePanel = preload("res://scripts/ui/wardrobe_panel.gd")
 const ShopPanel = preload("res://scripts/ui/shop_panel.gd")
 const InfoPanels = preload("res://scripts/ui/info_panels.gd")
 const ChoicePanel = preload("res://scripts/ui/choice_panel.gd")
+const SavePanel = preload("res://scripts/ui/save_panel.gd")
 const CharacterPortrait = preload("res://scripts/ui/character_portrait.gd")
 
 var theme: Theme
@@ -34,6 +35,7 @@ var weather_fx: ColorRect
 func _ready() -> void:
 	randomize()
 	theme = UI.build()
+	UI.apply_cursors()
 
 	world = World.new()
 	add_child(world)
@@ -51,9 +53,11 @@ func _ready() -> void:
 	wmat.shader = preload("res://shaders/weather_fx.gdshader")
 	weather_fx.material = wmat
 	wl.add_child(weather_fx)
-	ui_root = _layer_root(10)
-	scene_root = _layer_root(20)
+	ui_root = _layer_root(35)       # menus draw above the HUD
+	UI.pixel(ui_root)
+	scene_root = _layer_root(20)        # portraits stay smooth; scene UI sets its own filter
 	var hud_root := _layer_root(30)
+	UI.pixel(hud_root)
 	hud = HUD.new()
 	hud_root.add_child(hud)
 	hud.visible = false
@@ -114,7 +118,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if ui_root.get_child_count() > 0:
 		return
 	var menus := {"open_inventory": "inventory", "open_wardrobe": "wardrobe", "open_stats": "stats",
-		"open_bonds": "bonds", "open_quests": "quests", "quick_save": "save", "quick_load": "load"}
+		"open_bonds": "bonds", "open_quests": "quests", "quick_save": "quicksave", "quick_load": "load"}
 	for action in menus:
 		if event.is_action_pressed(action):
 			_on_menu(menus[action])
@@ -126,6 +130,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open_panel(p: Control) -> Control:
+	if ui_root == null:     # not in the scene tree (headless tests)
+		p.queue_free()
+		return p
 	ui_root.add_child(p)
 	return p
 
@@ -148,7 +155,9 @@ func _on_menu(m: String) -> void:
 		"stats", "bonds", "quests":
 			open_panel(InfoPanels.new(m))
 		"save":
-			Game.save_game()
+			open_save_panel("save")
+		"quicksave":
+			Game.save_game(0)
 		"load":
 			_load_game()
 
@@ -156,8 +165,9 @@ func _on_menu(m: String) -> void:
 func _pause_menu() -> void:
 	open_panel(ChoicePanel.new("Paused", "", [
 		{"label": "Resume"},
-		{"label": "Save game", "callback": Game.save_game},
-		{"label": "Load game", "callback": _load_game, "disabled": not Game.has_save()},
+		{"label": "Save game", "callback": open_save_panel.bind("save")},
+		{"label": "Load game", "callback": open_save_panel.bind("load"), "disabled": not Game.has_save()},
+		{"label": "Exit fullscreen" if _is_fullscreen() else "Fullscreen (F11)", "callback": toggle_fullscreen},
 		{"label": "Return to title", "callback": _to_title},
 		{"label": "Quit", "callback": get_tree().quit},
 	], Vector2(380, 380)))
@@ -183,23 +193,28 @@ func _show_title() -> void:
 	v.anchor_bottom = 0.9
 	v.add_theme_constant_override("separation", 12)
 	title_screen.add_child(v)
-	var t := UI.label(str(DB.cfg("game_title", "Untitled")), 54, UI.ACCENT)
+	UI.pixel(v)
+	var t := UI.world_label(str(DB.cfg("game_title", "Untitled")), 60)
+	t.add_theme_constant_override("outline_size", 12)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_color_override("font_outline_color", Color.BLACK)
-	t.add_theme_constant_override("outline_size", 8)
 	v.add_child(t)
-	var s := UI.label(str(DB.cfg("game_subtitle", "")), 18, UI.TEXT)
-	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	s.autowrap_mode = TextServer.AUTOWRAP_WORD
-	v.add_child(s)
+	var sub := CenterContainer.new()
+	v.add_child(sub)
+	sub.add_child(UI.banner(str(DB.cfg("game_subtitle", "")), "navy", 18))
 	var gap := Control.new()
-	gap.custom_minimum_size.y = 40
+	gap.custom_minimum_size.y = 26
 	v.add_child(gap)
-	for b in [UI.button("New Game", _new_game), UI.button("Continue", _load_game, not Game.has_save()), UI.button("Quit", get_tree().quit)]:
-		b.custom_minimum_size = Vector2(0, 48)
-		b.add_theme_font_size_override("font_size", 20)
-		v.add_child(b)
-	var note := UI.label("Prototype build — all art is placeholder and can be replaced in res://assets/", 13, UI.MUTED)
+	var card := UI.paper("panel_parchment", 26)
+	v.add_child(card)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	card.add_child(col)
+	for b in [UI.button("New Game", _new_game), UI.button("Continue", _load_game, not Game.has_save()),
+			UI.button("Load Game", open_save_panel.bind("load"), not Game.has_save()), UI.button("Quit", get_tree().quit)]:
+		b.custom_minimum_size = Vector2(0, 46)
+		b.add_theme_font_size_override("font_size", 22)
+		col.add_child(b)
+	var note := UI.world_label("Prototype build — all art is placeholder and can be replaced in res://assets/", 13)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(note)
 
@@ -226,8 +241,37 @@ func _new_game() -> void:
 		play_scene(start)
 
 
-func _load_game() -> void:
-	if not Game.load_game():
+## Save / load screen (the pause menu, the HUD and the title open it).
+func open_save_panel(mode: String) -> void:
+	_close_panels()
+	var p := SavePanel.new(mode)
+	p.load_requested.connect(func(slot: int): _load_game(slot))
+	open_panel(p)
+
+
+func _is_fullscreen() -> bool:
+	var m := DisplayServer.window_get_mode()
+	return m == DisplayServer.WINDOW_MODE_FULLSCREEN or m == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+## F11 / Alt+Enter. The UI keeps its pixel size and stays anchored to the
+## screen corners and centre (stretch mode "disabled" in project.godot).
+func toggle_fullscreen() -> void:
+	if _is_fullscreen():
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed):
+			toggle_fullscreen()
+			get_viewport().set_input_as_handled()
+
+
+func _load_game(slot := -1) -> void:
+	if not Game.load_game(slot):
 		return
 	_close_title()
 	_close_panels()
@@ -350,6 +394,13 @@ func _on_fainted() -> void:
 
 func _on_npc(cid: String) -> void:
 	var def: Dictionary = DB.character(cid)
+	var who = world.npcs.get(cid, null)
+	if who != null and str(who.activity) == "sleep":
+		Events.notify.emit("%s is fast asleep. Better not wake them." % def.get("name", cid))
+		return
+	if who != null and str(who.activity) in world.PRIVATE_ACTIVITIES:
+		Events.notify.emit("%s is %s. Give them some privacy." % [def.get("name", cid), who.activity])
+		return
 	var st: Dictionary = Game.char_state(cid)
 	var met: bool = st.get("met", false)
 	var header := HBoxContainer.new()
@@ -367,6 +418,9 @@ func _on_npc(cid: String) -> void:
 		hv.add_child(UI.label("You haven't been introduced.", 14, UI.MUTED))
 	var dance: Dictionary = def.get("dance", {})
 	var opts: Array = [{"label": "Talk", "callback": _talk.bind(cid)}]
+	if met and not def.get("favours", []).is_empty():
+		opts.append({"label": "Ask a favour", "callback": _favours.bind(cid),
+			"detail": "You have %d favour with %s. Earn more by doing chores." % [Game.favour(cid), def.get("name", cid)]})
 	if met:
 		opts.append({"label": "Give a gift", "callback": _gift.bind(cid)})
 		opts.append({"label": "Invite to dance", "callback": _invite.bind(cid)})
@@ -377,6 +431,29 @@ func _on_npc(cid: String) -> void:
 	var cp := ChoicePanel.new(str(def.get("name", cid)), "", opts, Vector2(460, 420))
 	cp.header = header
 	open_panel(cp)
+
+
+## Favours a character will do in return for chores ("favours" in characters.json:
+## {"id", "name", "cost", "detail", "say", "effects"}).
+func _favours(cid: String) -> void:
+	var def: Dictionary = DB.character(cid)
+	var have := Game.favour(cid)
+	var opts: Array = []
+	for f in def.get("favours", []):
+		var cost := int(f.get("cost", 1))
+		var short := have < cost
+		opts.append({"label": str(f.get("name", "?")), "callback": _use_favour.bind(cid, f), "disabled": short,
+			"tooltip": "Needs %d favour" % cost if short else "",
+			"detail": str(f.get("detail", "")) + "\ncosts %d favour" % cost + ("\n✗ You have %d favour." % have if short else "")})
+	opts.append({"label": "Back"})
+	open_panel(ChoicePanel.new("Ask %s a favour" % def.get("name", cid), "Favour with %s: %d" % [def.get("name", cid), have], opts, Vector2(560, 480)))
+
+
+func _use_favour(cid: String, f: Dictionary) -> void:
+	Game.add_favour(cid, -int(f.get("cost", 1)))
+	Rules.apply(f.get("effects", {}))
+	var say := str(f.get("say", "\"Anything for a friend.\""))
+	open_panel(ChoicePanel.new(DB.char_name(cid), say, [{"label": "Thanks!"}], Vector2(500, 300)))
 
 
 func _talk(cid: String) -> void:
@@ -412,10 +489,22 @@ func _gift(cid: String) -> void:
 	open_panel(p)
 
 
+## Somewhere with room to dance: outdoors, a map marked "dance_ok" (dance hall,
+## tavern) or a room marked "dance_ok" (the manor's living room).
+func can_dance_here() -> bool:
+	var md: Dictionary = DB.map(Game.current_map)
+	if not md.get("indoor", false) or md.get("dance_ok", false):
+		return true
+	return bool(world.room_at(world.player.tile).get("dance_ok", false)) if world != null and world.player != null else false
+
+
 func _invite(cid: String) -> void:
 	var dance: Dictionary = DB.character(cid).get("dance", {})
 	if not Rules.check(dance.get("invite_if", null)):
 		play_scene(quick_scene(cid, [str(dance.get("invite_refuse", "Not now."))]))
+		return
+	if not can_dance_here():
+		play_scene(quick_scene(cid, ["Here? There's no room to dance. Ask me at the dance hall — or somewhere with a proper floor."]))
 		return
 	if Game.stamina_now < 10:
 		Events.notify.emit("You're too tired to dance. Eat something or rest.")
@@ -485,7 +574,9 @@ func _open_shop(shop_id: String) -> void:
 	open_panel(ShopPanel.new(shop_id))
 
 
-func _job_block_reason(j: Dictionary) -> String:
+func _job_block_reason(j: Dictionary, jid := "") -> String:
+	if str(j.get("type", "")) == "chore" and jid != "" and Game.chore_done_today(jid):
+		return "Already done today"
 	var open: Array = j.get("open", [0, 24])
 	if not Rules.hour_in(Game.hour, int(open[0]), int(open[1])):
 		return "Available %02d:00 – %02d:00" % [int(open[0]), int(open[1])]
@@ -502,7 +593,7 @@ func _open_jobs(o: Dictionary) -> void:
 	var opts: Array = []
 	for jid in o.get("jobs", []):
 		var j: Dictionary = DB.jobs.get(str(jid), {})
-		var reason := _job_block_reason(j)
+		var reason := _job_block_reason(j, str(jid))
 		var parts: Array = []
 		if j.has("hours"):
 			parts.append("%sh" % str(j["hours"]))
@@ -519,6 +610,10 @@ func _open_jobs(o: Dictionary) -> void:
 			gains.append(DB.stat_name(str(s)))
 		if not gains.is_empty():
 			parts.append("trains " + ", ".join(gains))
+		for c in j.get("favour", {}):
+			parts.append("favour %s +%d" % [DB.char_name(str(c)), int(j["favour"][c])])
+		if str(j.get("type", "")) == "chore":
+			parts.append("once a day")
 		var detail := str(j.get("description", "")) + "\n" + " · ".join(parts)
 		if reason != "":
 			detail += "\n✗ " + reason
@@ -557,13 +652,22 @@ func _do_job(jid: String) -> void:
 	var text := str(j.get("result_text", "Done."))
 	if pay > 0:
 		text += "\n\nEarned %d coins." % pay
+	if str(j.get("type", "")) == "chore":
+		Game.chores_done[jid] = Game.day
+		var got: Array = []
+		for c in j.get("favour", {}):
+			Game.add_favour(str(c), int(j["favour"][c]))
+			got.append("%s +%d" % [DB.char_name(str(c)), int(j["favour"][c])])
+		if not got.is_empty():
+			text += "\n\nFavour earned: " + ", ".join(got) + "."
 	open_panel(ChoicePanel.new(str(j.get("name", jid)), text, [{"label": "OK"}], Vector2(480, 300)))
 
 
 func _bed(o: Dictionary) -> void:
-	var price := int(o.get("price", DB.cfg("inn_price", 10)))
-	var free := Game.has_flag("inn_free_night")
-	var label := "Sleep until morning (%s)" % ("free tonight" if free else "%d coins" % price)
+	var home := bool(o.get("home", false))     # your own bed: always free
+	var price := 0 if home else int(o.get("price", DB.cfg("inn_price", 10)))
+	var free := home or Game.has_flag("inn_free_night")
+	var label := "Sleep until morning" if home else "Sleep until morning (%s)" % ("free tonight" if free else "%d coins" % price)
 	open_panel(ChoicePanel.new(str(o.get("label", "Bed")), "A soft bed. Sleeping restores stamina and magic.", [
 		{"label": label, "callback": _sleep.bind(price, free), "disabled": not free and Game.money < price},
 		{"label": "Rest for 2 hours", "callback": _rest},
@@ -578,7 +682,7 @@ func _rest() -> void:
 
 
 func _sleep(price: int, free: bool) -> void:
-	if free:
+	if free and price > 0:
 		Game.clear_flag("inn_free_night")
 	elif not Game.add_money(-price):
 		return

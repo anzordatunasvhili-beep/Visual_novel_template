@@ -11,7 +11,9 @@ var terrain: Dictionary = {}
 var buildings: Dictionary = {}   # map id -> [building sprite entries]
 var props: Dictionary = {}       # generated tree / lamp sprites (props.json)
 var vegetation: Dictionary = {}
-var interiors: Dictionary = {}   # generated furniture / floor / wall sprites (interiors.json)
+var interiors: Dictionary = {}   # generated furniture / floor / wall sprites (interiors.json + interior_pack.json)
+var expressions: Dictionary = {}  # standard expression codes, fallbacks and aliases (expressions.json)
+var icon_library: Dictionary = {} # generated icons (icon_library.json): items, hud, library
 var weather: Dictionary = {}
 var models: Dictionary = {}
 var characters: Dictionary = {}
@@ -38,6 +40,18 @@ func reload() -> void:
 	props = _load_json("props.json") if FileAccess.file_exists(DATA_DIR + "props.json") else {}
 	vegetation = _load_json("vegetation.json")
 	interiors = _load_json("interiors.json") if FileAccess.file_exists(DATA_DIR + "interiors.json") else {}
+	# Decorations from the IsometricSetup pack (tools/blender/build_interior_pack.py).
+	if FileAccess.file_exists(DATA_DIR + "interior_pack.json"):
+		if not interiors.has("furniture"):
+			interiors["furniture"] = {}
+		interiors["furniture"].merge(_load_json("interior_pack.json").get("furniture", {}))
+	# Procedural home furniture (tools/blender/build_house_furniture.py).
+	if FileAccess.file_exists(DATA_DIR + "house_furniture.json"):
+		if not interiors.has("furniture"):
+			interiors["furniture"] = {}
+		interiors["furniture"].merge(_load_json("house_furniture.json").get("furniture", {}))
+	expressions = _load_json("expressions.json") if FileAccess.file_exists(DATA_DIR + "expressions.json") else {}
+	icon_library = _load_json("icon_library.json") if FileAccess.file_exists(DATA_DIR + "icon_library.json") else {}
 	weather = _load_json("weather.json")
 	buildings = _load_json("buildings.json") if FileAccess.file_exists(DATA_DIR + "buildings.json") else {}
 	models = _load_json("models.json")

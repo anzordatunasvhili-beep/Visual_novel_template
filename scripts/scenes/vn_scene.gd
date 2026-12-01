@@ -85,7 +85,8 @@ func _ready() -> void:
 	_box.anchor_right = 0.97
 	_box.anchor_top = 0.72
 	_box.anchor_bottom = 0.97
-	_box.add_theme_stylebox_override("panel", UI.box(Color(0.1, 0.07, 0.13, 0.92), UI.BORDER, 2, 12, 16))
+	_box.add_theme_stylebox_override("panel", UI.style("panel_page", 18))
+	UI.pixel(_box)
 	add_child(_box)
 	var v := VBoxContainer.new()
 	_box.add_child(v)
@@ -111,6 +112,7 @@ func _ready() -> void:
 	_choices.anchor_bottom = 0.68
 	_choices.alignment = BoxContainer.ALIGNMENT_END
 	_choices.add_theme_constant_override("separation", 8)
+	UI.pixel(_choices)
 	add_child(_choices)
 	_run()
 

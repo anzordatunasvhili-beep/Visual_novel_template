@@ -91,13 +91,13 @@
    "sprite": "buildings/town_house_33_4.png",
    "lights": "buildings/town_house_33_4_lights.png",
    "data": "buildings/town_house_33_4_data.png",
-   "door_mask": "",
+   "door_mask": "buildings/town_house_33_4_door.png",
    "anchor": [
-    137,
+    140,
     185
    ],
    "size": [
-    274,
+    280,
     304
    ]
   },

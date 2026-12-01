@@ -27,16 +27,25 @@ func _ready() -> void:
 	offset_top = -panel_size.y * 0.5
 	offset_bottom = panel_size.y * 0.5
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	UI.pixel(self)
+	add_theme_stylebox_override("panel", UI.style("panel_page", 14))
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 8)
 	add_child(outer)
+	# Title on a navy ribbon, centred; the pixel cross closes.
 	var head := HBoxContainer.new()
 	outer.add_child(head)
-	_title_label = UI.label(title, 22, UI.ACCENT)
-	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_title_label)
-	head.add_child(UI.button("✕", close))
-	outer.add_child(HSeparator.new())
+	var lspace := Control.new()
+	lspace.custom_minimum_size.x = 30
+	head.add_child(lspace)
+	var mid := CenterContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(mid)
+	var ban := UI.banner(title, "navy", 21)
+	ban.custom_minimum_size.x = 220
+	mid.add_child(ban)
+	_title_label = ban.get_child(0)
+	head.add_child(UI.close_button(close))
 	body = VBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 6)

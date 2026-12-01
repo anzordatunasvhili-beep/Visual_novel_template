@@ -7,9 +7,10 @@
       "canvas_sneakers": 25, "street_cap": 15, "embroidered_tunic": 35, "festival_skirt": 30, "sash_belt": 18, "dancer_ribbon": 20, "ballet_slippers": 32,
       "fancy_blouse": 42, "elven_silk_gown": 120, "silver_circlet": 50, "giant_waistcoat": 70, "traveler_cloak": 40}},
   "magic_shop": {"name": "Morwen's Curios", "keeper": "morwen", "greeting": "Touch nothing that's humming.", "hours": [9, 19],
-    "stock": {"herbal_tea": 10, "glowing_resin": 14, "resonance_charm": 60, "starweave_cloak": 80, "witch_hat": 45, "moonlit_robe": 150,
+    "stock": {"herbal_tea": 10, "witchlight_elixir": 32, "glowing_resin": 14, "moonstone": 46, "verdant_emerald": 44, "resonance_charm": 60, "starweave_cloak": 80, "witch_hat": 45, "moonlit_robe": 150,
       "tuning_rod": {"price": 90, "if": {"flag": "learned_resonance"}}, "resonance_crystal": {"price": 75, "if": {"flag": "learned_resonance"}}}},
   "flower_stall": {"name": "Flower Stall", "greeting": "Flowers for a sweetheart? Or a witch?", "hours": [8, 20], "stock": {"moonpetal": 10, "wildflower_bouquet": 6, "silk_ribbon": 12}},
   "curio_stall": {"name": "Curio Stall", "greeting": "Odds and ends from before the Collapse!", "hours": [8, 20], "buys": true, "sell_rate": 0.6,
-    "stock": {"rhythm_stones": 10, "practice_slippers": 25, "leather_bracer": 30, "herbal_tea": 11}}
+    "stock": {"rhythm_stones": 10, "practice_slippers": 25, "leather_bracer": 30, "herbal_tea": 11,
+      "rose_quartz": 30, "sun_topaz": 32, "sky_sapphire": 46, "ember_ruby": 60}}
 }

@@ -1,0 +1,397 @@
+{
+ "items": {
+  "herbal_tea": "items/herbal_tea.png",
+  "spiced_cider": "items/spiced_cider.png",
+  "starlit_dew": "items/starlit_dew.png",
+  "glowing_resin": "items/glowing_resin.png",
+  "resonance_crystal": "items/resonance_crystal.png",
+  "rhythm_stones": "items/rhythm_stones.png",
+  "ashen_bark": "items/ashen_bark.png",
+  "bakery_parcel": "items/bakery_parcel.png",
+  "tuning_rod": "items/tuning_rod.png",
+  "silk_ribbon": "items/silk_ribbon.png",
+  "witchlight_elixir": "items/witchlight_elixir.png",
+  "ember_ruby": "items/ember_ruby.png",
+  "sky_sapphire": "items/sky_sapphire.png",
+  "dancer_ribbon": "items/dancer_ribbon.png",
+  "resonance_charm": "items/resonance_charm.png",
+  "verdant_emerald": "items/verdant_emerald.png",
+  "sun_topaz": "items/sun_topaz.png",
+  "rose_quartz": "items/rose_quartz.png",
+  "moonstone": "items/moonstone.png"
+ },
+ "hud": {
+  "hud_coins": "icons/hud_coins.png",
+  "hud_stamina": "icons/hud_stamina.png",
+  "hud_magic": "icons/hud_magic.png",
+  "hud_bag": "icons/hud_bag.png",
+  "hud_wardrobe": "icons/hud_wardrobe.png",
+  "hud_stats": "icons/hud_stats.png",
+  "hud_bonds": "icons/hud_bonds.png",
+  "hud_quests": "icons/hud_quests.png",
+  "hud_save": "icons/hud_save.png"
+ },
+ "library": {
+  "meat_on_bone": {
+   "path": "icons/lib/meat_on_bone.png",
+   "source": "P000",
+   "kind": "prop"
+  },
+  "lantern_standing": {
+   "path": "icons/lib/lantern_standing.png",
+   "source": "P001",
+   "kind": "prop"
+  },
+  "lantern_hanging": {
+   "path": "icons/lib/lantern_hanging.png",
+   "source": "P002",
+   "kind": "prop"
+  },
+  "candles_melted": {
+   "path": "icons/lib/candles_melted.png",
+   "source": "P003",
+   "kind": "prop"
+  },
+  "jar": {
+   "path": "icons/lib/jar.png",
+   "source": "P004",
+   "kind": "prop"
+  },
+  "jar_clasp": {
+   "path": "icons/lib/jar_clasp.png",
+   "source": "P005",
+   "kind": "prop"
+  },
+  "candle_stub": {
+   "path": "icons/lib/candle_stub.png",
+   "source": "P006",
+   "kind": "prop"
+  },
+  "candles_cluster": {
+   "path": "icons/lib/candles_cluster.png",
+   "source": "P007",
+   "kind": "prop"
+  },
+  "candlestick": {
+   "path": "icons/lib/candlestick.png",
+   "source": "P008",
+   "kind": "prop"
+  },
+  "stone": {
+   "path": "icons/lib/stone.png",
+   "source": "P009",
+   "kind": "prop"
+  },
+  "bowl": {
+   "path": "icons/lib/bowl.png",
+   "source": "P010",
+   "kind": "prop"
+  },
+  "bowl_liquid": {
+   "path": "icons/lib/bowl_liquid.png",
+   "source": "P011",
+   "kind": "prop"
+  },
+  "alchemy_flask_stand": {
+   "path": "icons/lib/alchemy_flask_stand.png",
+   "source": "P012",
+   "kind": "prop"
+  },
+  "potion_round": {
+   "path": "icons/lib/potion_round.png",
+   "source": "P013",
+   "kind": "prop"
+  },
+  "flask_green": {
+   "path": "icons/lib/flask_green.png",
+   "source": "P014",
+   "kind": "prop"
+  },
+  "flask_red": {
+   "path": "icons/lib/flask_red.png",
+   "source": "P015",
+   "kind": "prop"
+  },
+  "bottle_large": {
+   "path": "icons/lib/bottle_large.png",
+   "source": "P016",
+   "kind": "prop"
+  },
+  "test_tube": {
+   "path": "icons/lib/test_tube.png",
+   "source": "P017",
+   "kind": "prop"
+  },
+  "book": {
+   "path": "icons/lib/book.png",
+   "source": "P018",
+   "kind": "prop"
+  },
+  "vial_blue": {
+   "path": "icons/lib/vial_blue.png",
+   "source": "P019",
+   "kind": "prop"
+  },
+  "vial_tall_red": {
+   "path": "icons/lib/vial_tall_red.png",
+   "source": "P020",
+   "kind": "prop"
+  },
+  "bottle_green": {
+   "path": "icons/lib/bottle_green.png",
+   "source": "P021",
+   "kind": "prop"
+  },
+  "test_tube_rack": {
+   "path": "icons/lib/test_tube_rack.png",
+   "source": "P022",
+   "kind": "prop"
+  },
+  "potion_diamond": {
+   "path": "icons/lib/potion_diamond.png",
+   "source": "P023",
+   "kind": "prop"
+  },
+  "candle_holder_scrolls": {
+   "path": "icons/lib/candle_holder_scrolls.png",
+   "source": "P024",
+   "kind": "prop"
+  },
+  "coin": {
+   "path": "icons/lib/coin.png",
+   "source": "P025",
+   "kind": "prop"
+  },
+  "coin_stacks": {
+   "path": "icons/lib/coin_stacks.png",
+   "source": "P026",
+   "kind": "prop"
+  },
+  "quill_and_ink": {
+   "path": "icons/lib/quill_and_ink.png",
+   "source": "P027",
+   "kind": "prop"
+  },
+  "coin_pile": {
+   "path": "icons/lib/coin_pile.png",
+   "source": "P028",
+   "kind": "prop"
+  },
+  "weapon_00": {
+   "path": "icons/lib/weapon_00.png",
+   "source": "W000",
+   "kind": "weapon"
+  },
+  "weapon_01": {
+   "path": "icons/lib/weapon_01.png",
+   "source": "W001",
+   "kind": "weapon"
+  },
+  "weapon_02": {
+   "path": "icons/lib/weapon_02.png",
+   "source": "W002",
+   "kind": "weapon"
+  },
+  "weapon_03": {
+   "path": "icons/lib/weapon_03.png",
+   "source": "W003",
+   "kind": "weapon"
+  },
+  "weapon_04": {
+   "path": "icons/lib/weapon_04.png",
+   "source": "W006",
+   "kind": "weapon"
+  },
+  "weapon_05": {
+   "path": "icons/lib/weapon_05.png",
+   "source": "W007",
+   "kind": "weapon"
+  },
+  "weapon_06": {
+   "path": "icons/lib/weapon_06.png",
+   "source": "W008",
+   "kind": "weapon"
+  },
+  "weapon_07": {
+   "path": "icons/lib/weapon_07.png",
+   "source": "W010",
+   "kind": "weapon"
+  },
+  "weapon_08": {
+   "path": "icons/lib/weapon_08.png",
+   "source": "W012",
+   "kind": "weapon"
+  },
+  "weapon_09": {
+   "path": "icons/lib/weapon_09.png",
+   "source": "W013",
+   "kind": "weapon"
+  },
+  "weapon_10": {
+   "path": "icons/lib/weapon_10.png",
+   "source": "W015",
+   "kind": "weapon"
+  },
+  "weapon_11": {
+   "path": "icons/lib/weapon_11.png",
+   "source": "W017",
+   "kind": "weapon"
+  },
+  "weapon_12": {
+   "path": "icons/lib/weapon_12.png",
+   "source": "W018",
+   "kind": "weapon"
+  },
+  "weapon_13": {
+   "path": "icons/lib/weapon_13.png",
+   "source": "W019",
+   "kind": "weapon"
+  },
+  "weapon_14": {
+   "path": "icons/lib/weapon_14.png",
+   "source": "W020",
+   "kind": "weapon"
+  },
+  "weapon_15": {
+   "path": "icons/lib/weapon_15.png",
+   "source": "W021",
+   "kind": "weapon"
+  },
+  "weapon_16": {
+   "path": "icons/lib/weapon_16.png",
+   "source": "W022",
+   "kind": "weapon"
+  },
+  "weapon_17": {
+   "path": "icons/lib/weapon_17.png",
+   "source": "W023",
+   "kind": "weapon"
+  },
+  "gem_asscher": {
+   "path": "icons/lib/gem_asscher.png",
+   "source": "Asscher",
+   "kind": "gem"
+  },
+  "gem_classic_round": {
+   "path": "icons/lib/gem_classic_round.png",
+   "source": "Classic Round",
+   "kind": "gem"
+  },
+  "gem_cross_rose": {
+   "path": "icons/lib/gem_cross_rose.png",
+   "source": "Cross Rose",
+   "kind": "gem"
+  },
+  "gem_cushion": {
+   "path": "icons/lib/gem_cushion.png",
+   "source": "Cushion",
+   "kind": "gem"
+  },
+  "gem_diamond": {
+   "path": "icons/lib/gem_diamond.png",
+   "source": "Diamond",
+   "kind": "gem"
+  },
+  "gem_diamond_rose": {
+   "path": "icons/lib/gem_diamond_rose.png",
+   "source": "Diamond Rose",
+   "kind": "gem"
+  },
+  "gem_emerald": {
+   "path": "icons/lib/gem_emerald.png",
+   "source": "Emerald",
+   "kind": "gem"
+  },
+  "gem_english_round_cut": {
+   "path": "icons/lib/gem_english_round_cut.png",
+   "source": "English Round cut",
+   "kind": "gem"
+  },
+  "gem_half_dutch_rose": {
+   "path": "icons/lib/gem_half_dutch_rose.png",
+   "source": "Half Dutch rose",
+   "kind": "gem"
+  },
+  "gem_holland_rose": {
+   "path": "icons/lib/gem_holland_rose.png",
+   "source": "Holland Rose",
+   "kind": "gem"
+  },
+  "gem_marquise": {
+   "path": "icons/lib/gem_marquise.png",
+   "source": "Marquise",
+   "kind": "gem"
+  },
+  "gem_octagon": {
+   "path": "icons/lib/gem_octagon.png",
+   "source": "Octagon",
+   "kind": "gem"
+  },
+  "gem_oval": {
+   "path": "icons/lib/gem_oval.png",
+   "source": "Oval",
+   "kind": "gem"
+  },
+  "gem_pear": {
+   "path": "icons/lib/gem_pear.png",
+   "source": "Pear (tear)",
+   "kind": "gem"
+  },
+  "gem_princess": {
+   "path": "icons/lib/gem_princess.png",
+   "source": "Princess",
+   "kind": "gem"
+  },
+  "gem_radiant": {
+   "path": "icons/lib/gem_radiant.png",
+   "source": "Radiant",
+   "kind": "gem"
+  },
+  "gem_royal": {
+   "path": "icons/lib/gem_royal.png",
+   "source": "Royal",
+   "kind": "gem"
+  },
+  "gem_split_brilliant": {
+   "path": "icons/lib/gem_split_brilliant.png",
+   "source": "Split-Brilliant",
+   "kind": "gem"
+  },
+  "gem_trilliant": {
+   "path": "icons/lib/gem_trilliant.png",
+   "source": "Trilliant",
+   "kind": "gem"
+  },
+  "ribbon_mint": {
+   "path": "icons/lib/ribbon_mint.png",
+   "source": "Bow",
+   "kind": "ribbon"
+  },
+  "ribbon_rose": {
+   "path": "icons/lib/ribbon_rose.png",
+   "source": "Bow",
+   "kind": "ribbon"
+  },
+  "ribbon_gold": {
+   "path": "icons/lib/ribbon_gold.png",
+   "source": "Bow",
+   "kind": "ribbon"
+  },
+  "ribbon_violet": {
+   "path": "icons/lib/ribbon_violet.png",
+   "source": "Bow",
+   "kind": "ribbon"
+  },
+  "bottle_starlight": {
+   "path": "icons/lib/bottle_starlight.png",
+   "source": "Bottle",
+   "kind": "bottle"
+  },
+  "bottle_witchlight": {
+   "path": "icons/lib/bottle_witchlight.png",
+   "source": "Bottle",
+   "kind": "bottle"
+  }
+ },
+ "_doc": "Generated by tools/blender/build_icons.py (potion / weapon / interior packs) and tools/blender/build_gems.py (gems, magic bottle, ribbon). items: icons written to the items' own icon paths; hud: HUD / menu icons; library: spare renders for future items."
+}

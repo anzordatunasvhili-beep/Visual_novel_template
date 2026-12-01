@@ -6,6 +6,8 @@
   "room": {"w": 9, "h": 7, "floor": "wood_floor", "wall": "wall", "front_wall": "wall_low",
     "patches": [{"tile": "carpet", "rect": [3, 2, 3, 3]}]},
   "objects": [
+    {"id": "boutique_table", "type": "job", "x": 7, "y": 3, "label": "Cutting Table", "jobs": ["chore_fabric"], "furniture": "long_table", "rot": 1},
+    {"id": "boutique_stairs", "type": "door", "x": 2, "y": 1, "furniture": "stairs_up", "rot": 0, "target": "boutique_up", "tx": 3, "ty": 4, "label": "Stairs to Celine's apartment", "if_enter": {"love": {"celine": 15}}, "locked_text": "\"Darling, my apartment is private.\""},
     {"id": "boutique_exit", "type": "door", "x": 4, "y": 6, "target": "town", "tx": 29, "ty": 8, "label": "Exit to Willowmere", "furniture": "door_x"},
     {"id": "boutique_counter", "type": "shop", "x": 2, "y": 2, "shop": "boutique", "label": "Boutique Racks", "color": "#d48bb0", "furniture": "wardrobe"},
     {"id": "boutique_mirror", "type": "wardrobe", "x": 7, "y": 2, "label": "Fitting Mirror", "furniture": "wardrobe", "rot": 1},
@@ -13,6 +15,14 @@
     {"id": "boutique_dresser", "type": "decor", "x": 4, "y": 1, "furniture": "dresser"},
     {"id": "boutique_chest", "type": "decor", "x": 7, "y": 5, "furniture": "chest", "rot": 1},
     {"id": "boutique_chair", "type": "decor", "x": 6, "y": 4, "furniture": "chair"},
-    {"id": "boutique_cabinet", "type": "decor", "x": 1, "y": 5, "furniture": "cabinet"}
+    {"id": "boutique_cabinet", "type": "decor", "x": 1, "y": 5, "furniture": "cabinet"},
+    {"id": "boutique_banner_purple1", "type": "decor", "x": 3, "y": 0, "furniture": "banner_purple"},
+    {"id": "boutique_wall_lantern1", "type": "decor", "x": 6, "y": 0, "furniture": "wall_lantern"},
+    {"id": "boutique_banner_blue1", "type": "decor", "x": 0, "y": 3, "furniture": "banner_blue", "rot": 1},
+    {"id": "boutique_chest_blue1", "type": "decor", "x": 7, "y": 1, "furniture": "chest_blue", "rot": 1},
+    {"id": "boutique_vase1", "type": "decor", "x": 1, "y": 1, "furniture": "vase"},
+    {"id": "boutique_painted_box1", "type": "decor", "x": 1, "y": 4, "furniture": "painted_box"},
+    {"id": "boutique_chair_high1", "type": "decor", "x": 6, "y": 5, "furniture": "chair_high", "rot": 1},
+    {"id": "boutique_chandelier1", "type": "decor", "x": 4, "y": 3, "furniture": "chandelier"}
   ]
 }

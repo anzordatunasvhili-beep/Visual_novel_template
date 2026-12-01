@@ -96,6 +96,17 @@ static func portrait_texture(id: String, expression := "") -> Texture2D:
 ## face_toward ("left"/"right"/""): mirror the art when the character's
 ## "portrait_facing" points the other way, so speakers look at each other.
 static func draw_portrait(ci: CanvasItem, rect: Rect2, id: String, expression := "", face_toward := "") -> void:
+	if str(DB.cfg("portrait_mode", "layered")) == "layered":
+		# Paper-doll portraits from assets/portraits/<id>/ (see scripts/ui/layered_art.gd);
+		# characters without art yet show the blank image.
+		var LayeredArt = load("res://scripts/ui/layered_art.gd")
+		var facing := str(DB.character(id).get("portrait_facing", ""))
+		var flip := facing != "" and face_toward != "" and facing != face_toward
+		var layers: Array = LayeredArt.portrait_layers(id, expression)
+		if layers.is_empty() and LayeredArt.blank() != null:
+			layers = [LayeredArt.blank()]
+		LayeredArt.draw_layers(ci, layers, rect, flip)
+		return
 	var model := Game.model_id(id)
 	var base_tex := portrait_texture(id, expression)
 	if base_tex != null:

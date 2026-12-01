@@ -1,0 +1,39 @@
+{
+  "id": "magic_shop_up",
+  "name": "Morwen's Loft",
+  "indoor": true,
+  "legend": {"W": "wall_dark", "w": "wall_dark_low", ".": "wood_floor", "s": "stone_floor", "r": "rune_floor", "c": "carpet"},
+  "rows": [
+    "WWWWWWWWW",
+    "Wrrrwsssw",
+    "Wrrrwsssw",
+    "Wrrrwsssw",
+    "Ww.wwwsww",
+    "W.......w",
+    "W.......w",
+    "wwwwwwwww"
+  ],
+  "rooms": [
+    {"id": "bedroom", "name": "Bedroom", "rect": [1, 1, 3, 3]},
+    {"id": "bath", "name": "Bath", "rect": [5, 1, 3, 3]},
+    {"id": "kitchen", "name": "Kitchen", "rect": [1, 4, 7, 3]}
+  ],
+  "objects": [
+    {"id": "loft_stairs", "type": "door", "x": 7, "y": 6, "furniture": "stairs_down", "rot": 0, "target": "magic_shop", "tx": 4, "ty": 2, "label": "Stairs down to the shop"},
+    {"id": "door_bedroom_2_4", "type": "inner_door", "x": 2, "y": 4, "room": "bedroom", "label": "Bedroom door", "owner": "morwen", "invite_love": 40, "furniture": "door_x"},
+    {"id": "door_bath_6_4", "type": "inner_door", "x": 6, "y": 4, "room": "bath", "label": "Bath door", "furniture": "door_x"},
+    {"id": "lb_bed", "type": "decor", "x": 1, "y": 1, "furniture": "bed_striped", "rot": 0},
+    {"id": "lb_table", "type": "decor", "x": 3, "y": 1, "furniture": "reading_table", "rot": 0},
+    {"id": "lb_crystal", "type": "decor", "x": 1, "y": 3, "furniture": "crystal_pedestal"},
+    {"id": "lb_banner", "type": "decor", "x": 2, "y": 0, "furniture": "banner_purple", "rot": 0},
+    {"id": "lw_wash", "type": "decor", "x": 5, "y": 1, "furniture": "washstand", "rot": 0},
+    {"id": "lw_tub", "type": "decor", "x": 7, "y": 1, "furniture": "bathtub", "rot": 0},
+    {"id": "lw_candles", "type": "decor", "x": 7, "y": 3, "furniture": "candles_crate"},
+    {"id": "lk_counter", "type": "decor", "x": 3, "y": 5, "furniture": "counter", "rot": 0},
+    {"id": "lk_stove", "type": "decor", "x": 4, "y": 5, "furniture": "iron_stove", "rot": 0},
+    {"id": "lk_alchemy", "type": "decor", "x": 5, "y": 5, "furniture": "alchemy_table", "rot": 0},
+    {"id": "lk_table", "type": "decor", "x": 1, "y": 6, "furniture": "kitchen_table"},
+    {"id": "lk_stool", "type": "decor", "x": 1, "y": 5, "furniture": "stool_round"},
+    {"id": "lk_lantern", "type": "decor", "x": 0, "y": 5, "furniture": "wall_lantern", "rot": 1}
+  ]
+}

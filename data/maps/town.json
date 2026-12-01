@@ -31,10 +31,10 @@
     "T.SSSS..IIIII.,,,,.#..KKKK..CCCC.RRRR.TT",
     "T.SSSS..IIIII...T..#..KKKK..CCCC.RRRR.TT",
     "T.......IIIII......#..KKKK..CCCC.RRRR.TT",
-    "T.......IIDII......#..KDKK..CDCC.RRRR.TT",
+    "T.......IIDII......#..KDKK..CDCC.RDRR...",
     "T#######################################",
-    "T,,................#..................TT",
-    "T,,.......ttttttt..#.mmmmmmmmmmm....T.TT",
+    "T,,................#....................",
+    "T,,.......ttttttt..#.mmmmmmmmmmm........",
     "T,,VVVVVV.ttttttt..#.mmmmmmmmmmm......TT",
     "T,,VVVVVV.ttttttt..#.mmmmmmmmmmm.MMMM.TT",
     "T,,VVVVVV.ttttttt..#Tmmmmmmmmmmm.MMMM.TT",
@@ -56,6 +56,12 @@
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
   ],
   "labels": [
+    {
+      "text": "Rosewood Manor",
+      "x": 35,
+      "y": 6,
+      "lift": 70
+    },
     {
       "text": "Station",
       "x": 4,
@@ -115,18 +121,66 @@
       "x": 27,
       "y": 22,
       "lift": 20
-    },
-    {
-      "text": "East Road",
-      "x": 37,
-      "y": 8,
-      "lift": 80
     }
   ],
   "roads": [
-    {"tile":"path","points":[[19,21],[22,26],[31,26]],"wander":0.8,"widen":0.2},
-    {"tile":"path","points":[[18,18],[8,19],[3,23]],"wander":1,"widen":0.25},
-    {"tile":"path","points":[[20,3],[29,3],[37,2]],"wander":0.8,"widen":0.15}
+    {
+      "tile": "path",
+      "points": [
+        [
+          19,
+          21
+        ],
+        [
+          22,
+          26
+        ],
+        [
+          31,
+          26
+        ]
+      ],
+      "wander": 0.8,
+      "widen": 0.2
+    },
+    {
+      "tile": "path",
+      "points": [
+        [
+          18,
+          18
+        ],
+        [
+          8,
+          19
+        ],
+        [
+          3,
+          23
+        ]
+      ],
+      "wander": 1,
+      "widen": 0.25
+    },
+    {
+      "tile": "path",
+      "points": [
+        [
+          20,
+          3
+        ],
+        [
+          29,
+          3
+        ],
+        [
+          37,
+          2
+        ]
+      ],
+      "wander": 0.8,
+      "widen": 0.15
+    }
   ],
   "objects": [
     {
@@ -135,7 +189,10 @@
       "x": 10,
       "y": 1,
       "asset": "objects/train_wagon.png",
-      "asset_anchor": [62, 88],
+      "asset_anchor": [
+        62,
+        88
+      ],
       "label": "Steam Train — Railway"
     },
     {
@@ -205,6 +262,20 @@
       "tx": 4,
       "ty": 5,
       "label": "Morwen's Curios"
+    },
+    {
+      "id": "door_manor",
+      "type": "door",
+      "x": 34,
+      "y": 7,
+      "target": "manor",
+      "tx": 10,
+      "ty": 9,
+      "label": "Rosewood Manor",
+      "if_enter": {
+        "not_flag": "evicted"
+      },
+      "locked_text": "The door is locked. You don't live here anymore."
     },
     {
       "id": "door_dance",
@@ -299,7 +370,12 @@
       "text": "A curtain of silent light blocks the East Road. It hums at a pitch you can almost feel.",
       "on_break": {
         "scene": "veil_broken"
-      }
+      },
+      "reach": [
+        1,
+        2
+      ],
+      "axis": "y"
     },
     {
       "id": "to_orchard",

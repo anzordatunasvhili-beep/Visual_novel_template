@@ -3,7 +3,7 @@
     "title": "A New Beginning", "main": true,
     "description": "You've arrived in Willowmere with a few coins and a suitcase. Time to find your feet.",
     "stages": [
-      {"text": "Find a place to stay. The Sleepy Lantern Inn is just south of the platform — talk to Old Pim.", "goal": {"flag": "room_rented"}},
+      {"text": "Find your new home: Rosewood Manor, the green-roofed house at the east end of the main street.", "goal": {"flag": "home_found"}},
       {"text": "Earn some coins — look for work at the tavern, bakery, or station.", "goal": {"flag": "did_job"}},
       {"text": "Visit the Old Dance Hall at the south end of town.", "goal": {"flag": "visited_dance_hall"}}
     ],
@@ -39,9 +39,9 @@
   },
   "main_rails": {
     "title": "When the Rails Sing", "main": true,
-    "description": "With the orchard restored, the eastern railway hums again. And the woman from the train is waiting.",
+    "description": "With the orchard restored, the eastern railway hums again. Sera wants to talk — by the rails.",
     "stages": [
-      {"text": "Find the traveler from the train on the station platform (evenings 17:00–22:00).", "goal": {"flag": "sera_revealed"}},
+      {"text": "Find Sera on the station platform (evenings 17:00–22:00).", "goal": {"flag": "sera_revealed"}},
       {"text": "To be continued — the line to Glimmerreach awaits in a future chapter.", "manual": true}
     ]
   },

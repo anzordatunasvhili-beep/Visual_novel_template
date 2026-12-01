@@ -1,14 +1,15 @@
 {
   "id": "tavern",
   "name": "The Tipsy Giant",
-  "indoor": true,
+  "indoor": true, "dance_ok": true,
   "scene_background": "backgrounds/tavern.png",
   "room": {"w": 12, "h": 9, "floor": "wood_floor", "wall": "wall", "front_wall": "wall_low",
     "patches": [{"tile": "stage", "rect": [7, 2, 3, 3]}]},
   "objects": [
+    {"id": "tavern_stairs", "type": "door", "x": 6, "y": 1, "furniture": "stairs_up", "rot": 0, "target": "tavern_up", "tx": 3, "ty": 5, "label": "Stairs to Borrik's quarters", "if_enter": {"love": {"borrik": 15}}, "locked_text": "Borrik's quarters. Best not go up without asking."},
     {"id": "tavern_exit", "type": "door", "x": 6, "y": 8, "target": "town", "tx": 6, "ty": 17, "label": "Exit to Willowmere", "furniture": "door_x"},
     {"id": "tavern_bar", "type": "shop", "x": 2, "y": 3, "shop": "tavern_bar", "label": "Bar", "furniture": "long_table", "rot": 1},
-    {"id": "tavern_board", "type": "job", "x": 3, "y": 1, "label": "Tavern Work Board", "jobs": ["tavern_serve", "tavern_perform", "tavern_chat"], "furniture": "cabinet"},
+    {"id": "tavern_board", "type": "job", "x": 3, "y": 1, "label": "Tavern Work Board", "jobs": ["tavern_serve", "tavern_perform", "tavern_chat", "chore_tavern_mugs"], "furniture": "cabinet"},
     {"id": "tavern_stage", "type": "dance_floor", "x": 8, "y": 3, "label": "Tavern Stage"},
     {"id": "tavern_barrel1", "type": "decor", "x": 1, "y": 1, "furniture": "barrel"},
     {"id": "tavern_barrel2", "type": "decor", "x": 1, "y": 2, "furniture": "barrel"},
@@ -19,6 +20,18 @@
     {"id": "tavern_stool2", "type": "decor", "x": 3, "y": 7, "furniture": "stool"},
     {"id": "tavern_table2", "type": "decor", "x": 9, "y": 7, "furniture": "round_table"},
     {"id": "tavern_stool3", "type": "decor", "x": 10, "y": 7, "furniture": "stool"},
-    {"id": "tavern_stool4", "type": "decor", "x": 8, "y": 7, "furniture": "stool"}
+    {"id": "tavern_stool4", "type": "decor", "x": 8, "y": 7, "furniture": "stool"},
+    {"id": "tavern_weapons_pair1", "type": "decor", "x": 0, "y": 4, "furniture": "weapons_pair", "rot": 1},
+    {"id": "tavern_banner_red1", "type": "decor", "x": 5, "y": 0, "furniture": "banner_red"},
+    {"id": "tavern_wall_lantern1", "type": "decor", "x": 7, "y": 0, "furniture": "wall_lantern"},
+    {"id": "tavern_banner_red2", "type": "decor", "x": 9, "y": 0, "furniture": "banner_red"},
+    {"id": "tavern_wall_lantern2", "type": "decor", "x": 0, "y": 6, "furniture": "wall_lantern", "rot": 1},
+    {"id": "tavern_wine_cask1", "type": "decor", "x": 4, "y": 1, "furniture": "wine_cask"},
+    {"id": "tavern_drum1", "type": "decor", "x": 10, "y": 2, "furniture": "drum"},
+    {"id": "tavern_chandelier1", "type": "decor", "x": 4, "y": 5, "furniture": "chandelier"},
+    {"id": "tavern_chandelier2", "type": "decor", "x": 9, "y": 5, "furniture": "chandelier"},
+    {"id": "tavern_barrel_candles1", "type": "decor", "x": 1, "y": 7, "furniture": "barrel_candles"},
+    {"id": "tavern_crate_stack1", "type": "decor", "x": 1, "y": 6, "furniture": "crate_stack"},
+    {"id": "tavern_bench1", "type": "decor", "x": 4, "y": 7, "furniture": "bench"}
   ]
 }

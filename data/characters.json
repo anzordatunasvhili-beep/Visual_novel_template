@@ -18,10 +18,19 @@
     "relationship": {"start_love": 0, "start_obedience": 5, "love_gain": 0.6, "love_loss": 1.5, "obedience_gain": 0.5, "obedience_loss": 1.0},
     "inventory": {"dancer_ribbon": 1},
     "equipped": {"upper": "lirael_leotard", "lower": "lirael_skirt", "shoes": "ballet_slippers", "hat": "silver_circlet"},
+    "favours": [
+      {"id": "lesson", "name": "A private dance lesson", "cost": 3, "detail": "An hour of Lirael's strict, precise coaching.", "say": "\"Shoulders down. Chin up. Again. ...Again. — There. That was almost elegant.\"", "effects": {"time": 1, "stat_xp": {"technique": 12, "expression": 8}}},
+      {"id": "stretch", "name": "Stretch together", "cost": 1, "detail": "Her morning routine, shared.", "say": "\"Breathe out as you fold. You're stiffer than a fence post.\"", "effects": {"stamina": 25, "love": {"lirael": 1}}}
+    ],
     "routine": [
+      {"from": 0, "map": "manor_up", "room": "lirael_room", "x": 2, "y": 2, "activity": "sleep", "wander": 0},
+      {"from": 6, "map": "manor", "room": "bath", "x": 2, "y": 7, "activity": "bathing", "wander": 0},
+      {"from": 7, "map": "manor", "room": "kitchen", "x": 4, "y": 2, "activity": "breakfast", "wander": 1},
       {"from": 8, "map": "dance_hall", "x": 8, "y": 4, "wander": 2},
       {"from": 18, "map": "town", "x": 30, "y": 13, "wander": 1},
-      {"from": 21, "map": ""}
+      {"from": 21, "map": "manor", "room": "living", "x": 8, "y": 4, "activity": "stretching", "wander": 1},
+      {"from": 22, "map": "manor_up", "room": "lirael_room", "x": 3, "y": 2, "activity": "reading", "wander": 1},
+      {"from": 23, "map": "manor_up", "room": "lirael_room", "x": 2, "y": 2, "activity": "sleep", "wander": 0}
     ],
     "dance": {
       "favorite_style": "ballroom", "favorite_clothing_style": "elegant",
@@ -37,7 +46,7 @@
         "miss": ["Unacceptable.", "You stepped on my count. And my foot.", "Do you even hear the music?"]
       }
     },
-    "gifts": {"loved": ["moonpetal", "silk_ribbon", "pressed_starflower"], "liked": ["wildflower_bouquet", "dancer_ribbon", "silver_circlet", "elven_silk_gown"], "disliked": ["bread", "rhythm_stones", "ashen_bark", "spiced_cider"]},
+    "gifts": {"loved": ["moonpetal", "silk_ribbon", "pressed_starflower"], "liked": ["wildflower_bouquet", "dancer_ribbon", "silver_circlet", "elven_silk_gown", "moonstone", "sky_sapphire"], "disliked": ["bread", "rhythm_stones", "ashen_bark", "spiced_cider"]},
     "gift_lines": {
       "loved": ["...Where did you find this? ...Thank you. Truly.", "Oh. Oh, this is lovely. Don't look at me like that."],
       "liked": ["It's tasteful. I'll accept it.", "Thank you. You have some taste after all."],
@@ -50,6 +59,7 @@
       {"scene": "lirael_perfect_done", "if": {"quest_done": "lirael_perfection"}, "once": true, "priority": 60},
       {"scene": "lirael_high", "if": {"love": {"lirael": 60}}, "priority": 30},
       {"scene": "lirael_mid", "if": {"love": {"lirael": 30}}, "priority": 20},
+      {"scene": "lirael_home", "if": {"flag": "met_lirael", "any": [{"map": "manor"}, {"map": "manor_up"}]}, "priority": 15},
       {"scene": "lirael_low", "if": {"flag": "met_lirael"}, "priority": 10}
     ],
     "idle_lines": ["Don't block the floor."]
@@ -65,8 +75,11 @@
     "inventory": {"harvest_cloak_giant": 1},
     "equipped": {"upper": "giant_apron", "lower": "giant_trousers", "shoes": "giant_sandals"},
     "shop": "tavern_bar",
+    "favours": [
+      {"id": "meal", "name": "A hot meal on the house", "cost": 1, "detail": "Giant-sized stew.", "say": "\"Eat! You're all bones!\"", "effects": {"stamina": 40}}
+    ],
     "routine": [
-      {"from": 2, "map": ""},
+      {"from": 2, "map": "tavern_up", "room": "bedroom", "x": 3, "y": 2, "activity": "sleep", "wander": 0},
       {"from": 8, "map": "town", "x": 25, "y": 13, "wander": 2},
       {"from": 11, "map": "tavern", "x": 4, "y": 4, "wander": 1}
     ],
@@ -85,7 +98,7 @@
         "miss": ["Oops — sorry, sorry! You alright down there?", "My feet are too big for this..."]
       }
     },
-    "gifts": {"loved": ["honey_cake", "spiced_cider", "orchard_apple"], "liked": ["bread", "harvest_cloak_giant", "giant_waistcoat", "sash_belt"], "disliked": ["moonpetal", "silk_ribbon"]},
+    "gifts": {"loved": ["honey_cake", "spiced_cider", "orchard_apple"], "liked": ["bread", "harvest_cloak_giant", "giant_waistcoat", "sash_belt", "sun_topaz"], "disliked": ["moonpetal", "silk_ribbon"]},
     "gift_lines": {
       "loved": ["For me?! Ha ha! You're alright, lad!", "Oh, you know the way to a giant's heart."],
       "liked": ["Well now, that's kind of you.", "Ha! Thank you, little friend."],
@@ -95,8 +108,9 @@
     "dress_up_if": {"any": [{"obedience": {"borrik": 25}}, {"flag": "seen_borrik_secret"}]}, "dress_up_refuse": "Ha! Nothing in this town fits me, lad. Don't bother.",
     "talk": [
       {"scene": "borrik_intro", "if": {"not_flag": "met_borrik"}, "priority": 100},
-      {"scene": "borrik_secret", "if": {"love": {"borrik": 15}, "not_flag": "seen_borrik_secret"}, "priority": 50},
       {"scene": "borrik_proud", "if": {"quest_done": "borrik_secret"}, "once": true, "priority": 60},
+      {"scene": "borrik_high", "if": {"quest_done": "borrik_secret", "love": {"borrik": 40}}, "once": true, "priority": 55},
+      {"scene": "borrik_secret", "if": {"love": {"borrik": 15}, "not_flag": "seen_borrik_secret"}, "priority": 50},
       {"scene": "borrik_talk", "if": {"flag": "met_borrik"}, "priority": 10}
     ],
     "idle_lines": ["What'll it be?"]
@@ -107,16 +121,25 @@
     "personality": "Sharp-tongued, curious and transactional. Nothing is free — but she always pays her debts in kind.",
     "difficulty": "Medium",
     "portrait": "characters/morwen/portrait.png", "iso_sprite": "characters/morwen/iso.png",
-    "expressions": {"annoyed": "characters/morwen/portrait_annoyed.png", "pensive": "characters/morwen/portrait_pensive.png", "shout": "characters/morwen/portrait_shout.png"}, "portrait_facing": "left", "portrait_bust": true,
+    "expressions": {"annoyed": "characters/morwen/portrait_annoyed.png", "pensive": "characters/morwen/portrait_pensive.png", "shout": "characters/morwen/portrait_shout.png"}, "portrait_bust": true,
+    "faces_replace_body": true,
     "stats": {"magical_energy": 9, "control": 8, "resonance": 6},
     "relationship": {"start_love": 0, "start_obedience": 0, "love_gain": 0.8, "love_loss": 1.0, "obedience_gain": 0.7, "obedience_loss": 1.2},
     "inventory": {"starweave_cloak": 1},
     "equipped": {"hat": "witch_hat", "outfit": "witch_dress"},
     "shop": "magic_shop",
+    "favours": [
+      {"id": "tonic", "name": "Brew me a tonic", "cost": 3, "detail": "One of Morwen's glowing elixirs.", "say": "\"Drink it before it decides it'd rather be a frog.\"", "effects": {"give_item": {"witchlight_elixir": 1}}}
+    ],
     "routine": [
+      {"from": 0, "map": "magic_shop_up", "room": "bedroom", "x": 2, "y": 2, "activity": "sleep", "wander": 0},
+      {"from": 7, "map": "magic_shop_up", "room": "bath", "x": 6, "y": 2, "activity": "bathing", "wander": 0},
+      {"from": 8, "map": "magic_shop_up", "room": "kitchen", "x": 2, "y": 5, "activity": "tea", "wander": 1},
       {"from": 9, "map": "magic_shop", "x": 3, "y": 3, "wander": 1},
       {"from": 19, "map": "town", "x": 27, "y": 19, "wander": 1},
-      {"from": 23, "map": ""}
+      {"from": 21, "map": "magic_shop_up", "room": "kitchen", "x": 6, "y": 6, "activity": "cooking", "wander": 1},
+      {"from": 22, "map": "magic_shop_up", "room": "bedroom", "x": 3, "y": 2, "activity": "reading", "wander": 0},
+      {"from": 23, "map": "magic_shop_up", "room": "bedroom", "x": 2, "y": 2, "activity": "sleep", "wander": 0}
     ],
     "dance": {
       "favorite_style": "magical", "favorite_clothing_style": "magical",
@@ -133,7 +156,7 @@
         "miss": ["You popped it like a soap bubble.", "Careful! You'll singe my hat."]
       }
     },
-    "gifts": {"loved": ["glowing_resin", "pressed_starflower", "moonpetal"], "liked": ["ashen_bark", "herbal_tea", "resonance_crystal"], "disliked": ["honey_cake", "wildflower_bouquet"]},
+    "gifts": {"loved": ["glowing_resin", "pressed_starflower", "moonpetal"], "liked": ["ashen_bark", "herbal_tea", "resonance_crystal", "witchlight_elixir", "verdant_emerald", "moonstone"], "disliked": ["honey_cake", "wildflower_bouquet"]},
     "gift_lines": {
       "loved": ["Now THIS is a proper payment.", "Oh, you clever thing. I owe you one."],
       "liked": ["Useful. I'll take it.", "Hm. This will go in a charm."],
@@ -147,6 +170,8 @@
       {"scene": "morwen_lesson", "if": {"quest_active": "main_price", "item": {"moonpetal": 2, "starlit_dew": 1}, "not_flag": "learned_resonance"}, "priority": 85},
       {"scene": "morwen_waiting", "if": {"quest_active": "main_price", "not_flag": "learned_resonance"}, "priority": 80},
       {"scene": "morwen_after_orchard", "if": {"flag": "restored_orchard"}, "once": true, "priority": 70},
+      {"scene": "morwen_high", "if": {"flag": "met_morwen", "love": {"morwen": 40}}, "once": true, "priority": 45},
+      {"scene": "morwen_mid", "if": {"flag": "met_morwen", "love": {"morwen": 25}}, "once": true, "priority": 40},
       {"scene": "morwen_talk", "if": {"flag": "met_morwen"}, "priority": 10}
     ],
     "idle_lines": ["Buy something or stop breathing on my shelves."]
@@ -162,11 +187,11 @@
     "inventory": {"rhythm_stones": 1},
     "equipped": {"hat": "street_cap", "upper": "hooded_jacket", "lower": "baggy_pants", "shoes": "canvas_sneakers"},
     "routine": [
-      {"from": 0, "map": ""},
+      {"from": 0, "map": "inn", "x": 8, "y": 3, "activity": "sleep", "wander": 0},
       {"from": 9, "map": "town", "x": 13, "y": 13, "wander": 2},
       {"from": 14, "map": "town", "x": 28, "y": 14, "wander": 2},
       {"from": 19, "map": "tavern", "x": 9, "y": 5, "wander": 1},
-      {"from": 23, "map": ""}
+      {"from": 23, "map": "inn", "x": 8, "y": 3, "activity": "sleep", "wander": 0}
     ],
     "dance": {
       "favorite_style": "street", "favorite_clothing_style": "street",
@@ -182,7 +207,7 @@
         "miss": ["HA! Was that a dance or a sneeze?", "Pfft. Sit down."]
       }
     },
-    "gifts": {"loved": ["rhythm_stones", "street_cap", "canvas_sneakers"], "liked": ["spiced_cider", "hooded_jacket", "orchard_apple"], "disliked": ["silk_ribbon", "moonpetal", "dancer_ribbon"]},
+    "gifts": {"loved": ["rhythm_stones", "street_cap", "canvas_sneakers"], "liked": ["spiced_cider", "hooded_jacket", "orchard_apple", "ember_ruby"], "disliked": ["silk_ribbon", "moonpetal", "dancer_ribbon"]},
     "gift_lines": {
       "loved": ["Wait, for real? ...You're alright, train boy.", "No way. These are perfect."],
       "liked": ["Cool, cool. Thanks.", "Heh. Nice."],
@@ -193,6 +218,8 @@
     "talk": [
       {"scene": "jax_intro", "if": {"not_flag": "met_jax"}, "priority": 100},
       {"scene": "jax_respect", "if": {"quest_done": "jax_rivalry"}, "once": true, "priority": 60},
+      {"scene": "jax_loyal", "if": {"flag": "met_jax", "obedience": {"jax": 30}}, "once": true, "priority": 45},
+      {"scene": "jax_mid", "if": {"flag": "met_jax", "love": {"jax": 20}}, "once": true, "priority": 40},
       {"scene": "jax_talk", "if": {"flag": "met_jax"}, "priority": 10}
     ],
     "idle_lines": ["Move it."]
@@ -208,10 +235,20 @@
     "inventory": {},
     "equipped": {"upper": "traveler_cloak", "lower": "formal_trousers", "shoes": "old_boots"},
     "appears_if": {"flag": "met_sera_train"},
+    "favours": [
+      {"id": "story", "name": "Tell me about the road", "cost": 2, "detail": "Sera has been everywhere. Or says so.", "say": "\"There's a town in the east where the bells ring backwards. Nobody there is ever late.\"", "effects": {"time": 1, "stat_xp": {"empathy": 10, "charisma": 4}}},
+      {"id": "hum", "name": "Hum something", "cost": 1, "detail": "A song nobody else remembers.", "say": "She hums. The air feels lighter, as if the silence lifted a little.", "effects": {"stamina": 15, "mana": 20}}
+    ],
     "routine": [
-      {"from": 0, "map": ""},
+      {"from": 0, "map": "manor_up", "room": "sera_room", "x": 7, "y": 2, "activity": "sleep", "wander": 0},
+      {"from": 9, "map": "manor_up", "room": "washroom", "x": 11, "y": 2, "activity": "washing up", "wander": 0},
+      {"from": 10, "map": "manor", "room": "kitchen", "x": 2, "y": 2, "activity": "tea", "wander": 1},
+      {"from": 11, "map": "manor", "room": "living", "x": 10, "y": 6, "activity": "reading", "wander": 1},
+      {"from": 14, "map": "manor_up", "room": "sitting", "x": 9, "y": 10, "activity": "daydreaming", "wander": 1},
       {"from": 17, "map": "town", "x": 15, "y": 2, "wander": 1, "if": {"any": [{"day_mod": [2, 0]}, {"flag": "restored_orchard"}]}},
-      {"from": 22, "map": ""}
+      {"from": 20, "map": "manor_up", "room": "sitting", "x": 9, "y": 10, "activity": "stargazing", "wander": 1},
+      {"from": 21, "map": "manor_up", "room": "sera_room", "x": 8, "y": 2, "activity": "journaling", "wander": 1},
+      {"from": 22, "map": "manor_up", "room": "sera_room", "x": 7, "y": 2, "activity": "sleep", "wander": 0}
     ],
     "dance": {
       "favorite_style": "magical", "favorite_clothing_style": "adventure",
@@ -223,7 +260,7 @@
       "refuse_lines": ["Gently. I'm not ready for that."],
       "reactions": {"perfect": ["...", "She smiles, just slightly."], "good": ["Mm."], "miss": ["She steadies you without a word."]}
     },
-    "gifts": {"loved": ["pressed_starflower", "heartwood_seed"], "liked": ["traveler_cloak", "moonpetal"], "disliked": []},
+    "gifts": {"loved": ["pressed_starflower", "heartwood_seed"], "liked": ["traveler_cloak", "moonpetal", "moonstone"], "disliked": []},
     "gift_lines": {
       "loved": ["...I haven't seen one of these since... Thank you, Theo."],
       "liked": ["That's thoughtful."],
@@ -232,9 +269,13 @@
     },
     "dress_up_if": {"love": {"sera": 60}}, "dress_up_refuse": "These clothes have travelled further than you have.",
     "talk": [
-      {"scene": "sera_reveal", "if": {"flag": "restored_orchard", "not_flag": "sera_revealed"}, "priority": 90},
+      {"scene": "sera_reveal", "if": {"flag": "restored_orchard", "not_flag": "sera_revealed", "map": "town"}, "priority": 90},
+      {"scene": "sera_wait_platform", "if": {"flag": "restored_orchard", "not_flag": "sera_revealed", "not": {"map": "town"}}, "priority": 88},
+      {"scene": "sera_home_high", "if": {"love": {"sera": 45}, "any": [{"map": "manor"}, {"map": "manor_up"}]}, "once": true, "priority": 45},
+      {"scene": "sera_home_mid", "if": {"love": {"sera": 20}, "any": [{"map": "manor"}, {"map": "manor_up"}]}, "once": true, "priority": 40},
       {"scene": "sera_after", "if": {"flag": "sera_revealed"}, "priority": 20},
-      {"scene": "sera_platform", "priority": 10}
+      {"scene": "sera_home", "if": {"any": [{"map": "manor"}, {"map": "manor_up"}]}, "priority": 12},
+      {"scene": "sera_platform", "priority": 10, "if": {"map": "town"}}
     ],
     "idle_lines": ["..."]
   },
@@ -247,16 +288,25 @@
     "inventory": {},
     "equipped": {"outfit": "simple_dress", "upper": "work_apron"},
     "shop": "bakery",
-    "routine": [{"from": 5, "map": "bakery", "x": 3, "y": 3, "wander": 1}, {"from": 18, "map": ""}],
+    "favours": [
+      {"id": "cake", "name": "Bake something for me", "cost": 2, "detail": "Hilda's honey cake, still warm.", "say": "\"Off with you, and don't eat it all at once.\"", "effects": {"give_item": {"honey_cake": 1}}}
+    ],
+    "routine": [
+      {"from": 0, "map": "bakery_up", "x": 2, "y": 2, "activity": "sleep", "wander": 0},
+      {"from": 5, "map": "bakery", "x": 3, "y": 3, "wander": 1},
+      {"from": 18, "map": "bakery_up", "x": 3, "y": 2, "activity": "knitting", "wander": 1},
+      {"from": 21, "map": "bakery_up", "x": 2, "y": 2, "activity": "sleep", "wander": 0}
+    ],
     "dance": {"favorite_style": "traditional", "favorite_clothing_style": "traditional", "invite_if": {"love": {"hilda": 25}},
       "invite_refuse": "Ha! At my age? Bring me another sack of flour first.",
       "intro_lines": ["Mind my hip, dear."], "talk_lines": ["My husband and I won the harvest dance three years running."],
       "temperament": {"perfect": 1.0, "good": 0.8, "miss": 0.2}, "tempo": -1},
-    "gifts": {"loved": ["wildflower_bouquet", "orchard_apple"], "liked": ["moonpetal"], "disliked": ["ashen_bark"]},
+    "gifts": {"loved": ["wildflower_bouquet", "orchard_apple"], "liked": ["moonpetal", "rose_quartz"], "disliked": ["ashen_bark"]},
     "gift_lines": {"loved": ["Oh, aren't you a sweetheart!"], "liked": ["How thoughtful."], "neutral": ["Thank you, dear."], "disliked": ["Hmph. Keep that away from my dough."]},
     "dress_up_if": {"love": {"hilda": 40}}, "dress_up_refuse": "I've worn this apron for thirty years, young man.",
     "talk": [
       {"scene": "hilda_intro", "if": {"not_flag": "met_hilda"}, "priority": 100},
+      {"scene": "hilda_mid", "if": {"flag": "met_hilda", "love": {"hilda": 25}}, "once": true, "priority": 40},
       {"scene": "hilda_talk", "if": {"flag": "met_hilda"}, "priority": 10}
     ],
     "idle_lines": ["Don't touch the cooling racks."]
@@ -270,16 +320,27 @@
     "inventory": {"silk_vest": 1},
     "equipped": {"upper": "fancy_blouse", "lower": "formal_trousers", "shoes": "ballet_slippers", "accessory": "dancer_ribbon"},
     "shop": "boutique",
-    "routine": [{"from": 9, "map": "boutique", "x": 3, "y": 3, "wander": 1}, {"from": 19, "map": "town", "x": 21, "y": 9, "wander": 2}, {"from": 21, "map": ""}],
+    "favours": [
+      {"id": "ribbon", "name": "A ribbon from the offcuts", "cost": 2, "detail": "Silk too short for a gown, perfect for you.", "say": "\"It suits you. Of course it does — I chose it.\"", "effects": {"give_item": {"silk_ribbon": 1}}}
+    ],
+    "routine": [
+      {"from": 0, "map": "boutique_up", "room": "bedroom", "x": 2, "y": 2, "activity": "sleep", "wander": 0},
+      {"from": 8, "map": "boutique_up", "room": "bath", "x": 6, "y": 3, "activity": "getting ready", "wander": 0},
+      {"from": 9, "map": "boutique", "x": 3, "y": 3, "wander": 1},
+      {"from": 19, "map": "town", "x": 21, "y": 9, "wander": 2},
+      {"from": 21, "map": "boutique_up", "room": "bedroom", "x": 3, "y": 4, "activity": "sewing", "wander": 1},
+      {"from": 23, "map": "boutique_up", "room": "bedroom", "x": 2, "y": 2, "activity": "sleep", "wander": 0}
+    ],
     "dance": {"favorite_style": "ballroom", "favorite_clothing_style": "elegant", "invite_if": {"love": {"celine": 15}},
       "invite_refuse": "Darling, not in THOSE boots.",
       "intro_lines": ["Let's see how my fabrics move!"], "talk_lines": ["The hem! Watch the hem!"],
       "temperament": {"perfect": 1.1, "good": 0.7, "miss": -0.2}, "tempo": 0},
-    "gifts": {"loved": ["silk_ribbon", "fancy_blouse"], "liked": ["wildflower_bouquet", "dancer_ribbon"], "disliked": ["ashen_bark", "rhythm_stones"]},
+    "gifts": {"loved": ["silk_ribbon", "fancy_blouse", "rose_quartz"], "liked": ["wildflower_bouquet", "dancer_ribbon"], "disliked": ["ashen_bark", "rhythm_stones"]},
     "gift_lines": {"loved": ["Oh, the texture! Darling, you shouldn't have!"], "liked": ["Charming!"], "neutral": ["How... practical."], "disliked": ["Ew. No."]},
     "dress_up_if": {"love": {"celine": 25}}, "dress_up_refuse": "Darling, I dress others. Nobody dresses me.",
     "talk": [
       {"scene": "celine_intro", "if": {"not_flag": "met_celine"}, "priority": 100},
+      {"scene": "celine_mid", "if": {"flag": "met_celine", "love": {"celine": 25}}, "once": true, "priority": 40},
       {"scene": "celine_talk", "if": {"flag": "met_celine"}, "priority": 10}
     ],
     "idle_lines": ["Everything's handmade, darling."]
@@ -293,7 +354,11 @@
     "inventory": {},
     "equipped": {"upper": "plain_vest", "lower": "patched_trousers", "shoes": "old_boots"},
     "shop": "inn_counter",
-    "routine": [{"from": 0, "map": "inn", "x": 3, "y": 3, "wander": 1}],
+    "routine": [
+      {"from": 0, "map": "inn", "x": 3, "y": 3, "wander": 1},
+      {"from": 1, "map": "inn", "x": 3, "y": 1, "activity": "sleep", "wander": 0},
+      {"from": 6, "map": "inn", "x": 3, "y": 3, "wander": 1}
+    ],
     "dance": {"favorite_style": "ballroom", "invite_if": {"love": {"pim": 30}}, "invite_refuse": "These old knees retired before you were born, lad.",
       "intro_lines": ["One slow waltz. For old times."], "talk_lines": ["My late wife led. Always."],
       "temperament": {"perfect": 1.0, "good": 0.8, "miss": 0.3}, "tempo": -2},
@@ -301,7 +366,8 @@
     "gift_lines": {"loved": ["Ahh. Now that's a proper gift."], "liked": ["Thank you, lad."], "neutral": ["Hm? Oh, thank you."], "disliked": ["..."]},
     "dress_up_if": {"love": {"pim": 40}}, "dress_up_refuse": "This vest and I are married, lad.",
     "talk": [
-      {"scene": "pim_intro", "if": {"not_flag": "room_rented"}, "priority": 100},
+      {"scene": "pim_intro", "if": {"all": [{"not_flag": "pim_intro_done"}, {"not_flag": "room_rented"}]}, "priority": 100},
+      {"scene": "pim_mid", "if": {"flag": "pim_intro_done", "love": {"pim": 25}}, "once": true, "priority": 40},
       {"scene": "pim_talk", "priority": 10}
     ],
     "idle_lines": ["Mm? Oh, still here."]

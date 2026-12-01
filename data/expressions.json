@@ -1,0 +1,22 @@
+{
+  "_doc": "Standard expression codes shared by every character. Portrait files: assets/portraits/<char>/face_<code>.png (body.png is the neutral base). 'fallback' is used when a character has no art for a code; 'aliases' map other names used in scenes to a code.",
+  "codes": {
+    "neutral":     {"label": "Neutral",            "fallback": "",          "desc": "Calm, resting face. Stored as body.png."},
+    "smile":       {"label": "Smile",              "fallback": "neutral",   "desc": "Gentle, closed or slightly open smile."},
+    "excited":     {"label": "Excited",            "fallback": "smile",     "desc": "Wide eyes, open happy mouth."},
+    "teary_joy":   {"label": "Teary joy",          "fallback": "excited",   "desc": "Laughing with relief, eyes closed or wet - joy after sadness."},
+    "sad":         {"label": "Sad",                "fallback": "neutral",   "desc": "Downcast, quiet sadness."},
+    "surprised":   {"label": "Surprised",          "fallback": "neutral",   "desc": "Wide eyes, small open mouth; startled or dismayed."},
+    "annoyed":     {"label": "Annoyed",            "fallback": "neutral",   "desc": "Glaring, mouth closed or gritted - cold anger."},
+    "angry":       {"label": "Angry",              "fallback": "annoyed",   "desc": "Shouting, mouth wide open - hot anger."},
+    "disgust":     {"label": "Disgust",            "fallback": "annoyed",   "desc": "Wrinkled nose, curled lip."},
+    "shocked":     {"label": "Shocked",            "fallback": "surprised", "desc": "Blank white eyes, pale - utterly stunned."},
+    "embarrassed": {"label": "Embarrassed",        "fallback": "neutral",   "desc": "Strong blush, looking unsure."},
+    "flustered":   {"label": "Flustered",          "fallback": "embarrassed", "desc": "Blushing pout - shy and cross at once."}
+  },
+  "aliases": {
+    "default": "neutral", "normal": "neutral", "happy": "smile", "joy": "excited", "laugh": "teary_joy",
+    "pensive": "sad", "worried": "surprised", "mad": "annoyed", "stern": "annoyed", "shout": "angry",
+    "blush": "embarrassed", "shy": "flustered", "pout": "flustered", "smug": "smile"
+  }
+}

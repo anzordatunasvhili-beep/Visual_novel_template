@@ -1,0 +1,13 @@
+{
+  "id": "test_girl",
+  "_doc": "Style test matching the reference portrait: auburn bob, blue eyes, freckles.",
+  "body": {"gender": 0.0, "age": 0.42, "muscle": 0.4, "weight": 0.42, "proportions": 0.8, "height": 0.6,
+           "cupsize": 0.45, "firmness": 0.55, "race": {"caucasian": 0.82, "asian": 0.15, "african": 0.03}},
+  "targets": {},
+  "skin": {"tone": "#f6dfd6", "blush": 0.65, "freckles": 0.55, "lips": "#c86f78"},
+  "eyes": {"iris": "#c3d0df", "iris_dark": "#62728f"},
+  "brows": {"asset": "eyebrow001", "color": "#743828"},
+  "lashes": {"asset": null},
+  "hair": {"color": "#73302a", "shadow": "#3f1a18", "highlight": "#a8574a", "line": "#26100e",
+           "style": {"part": 0.006, "length": 0.03, "offset": 0.016, "bang_length": 0.003, "flip": 1.0, "messy": 0.45, "volume": 0.018}}
+}
